@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Hub</title>
+
+    <!-- Tailwind CSS via CDN & Konfigurasi Dark Mode -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Font Inter & Confetti Effect untuk Target -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- =====================================================================
+         FILE: style.css
+         Jika ingin dipisah ke file sendiri di GitHub:
+         1. Salin seluruh isi di dalam tag <style>...</style> ke file style.css
+         2. Ganti tag <style>...</style> ini dengan:
+            <link rel="stylesheet" href="style.css">
+         ===================================================================== -->
+    <style>
+        /* Custom scrollbar untuk tampilan yang lebih bersih */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input, select, textarea {
+            max-width: 100%;
+        }
+        /* Animasi ikon refresh saat sinkronisasi Google Sheets */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-sync-spin {
+            animation: spin-slow 0.9s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-800 py-4 sm:py-8 px-3 sm:px-6 flex justify-center items-start font-sans text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+    <!-- Toast Notification (Pengganti alert) -->
+    <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900/95 dark:bg-slate-700/95 text-white text-xs sm:text-sm font-medium shadow-xl border border-slate-700/50 backdrop-blur-md transition-all duration-300 opacity-0 max-w-[92vw] text-center">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- === BAGIAN HTML UTAMA (DOM STRUCTURE) === -->
+    <div class="w-full max-w-xl bg-white dark:bg-slate-800 rounded-3xl shadow-xl overflow-hidden border border-slate-100 dark:border-slate-700 transition-all duration-300">
+
+        <!-- Header Section -->
+        <div class="bg-indigo-600 dark:bg-indigo-800 px-5 sm:px-6 py-6 sm:py-8 text-white transition-colors duration-300">
+            <div class="flex justify-between items-center gap-2 mb-2">
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight truncate">Family Tasks</h1>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" onclick="logout()" id="user-profile-btn" class="hidden text-xs font-medium bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-1.5 rounded-full transition-all items-center gap-1 max-w-[130px] sm:max-w-[180px]" title="Logout & Ganti Akun">
+                        <span id="current-username-display" class="truncate"></span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <button type="button" onclick="toggleTheme()" class="p-2 bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-sm transition-all focus:outline-none shrink-0" aria-label="Ganti Tema Terang/Gelap">
+                        <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between mb-6">
+                <p class="text-indigo-200 font-medium text-sm sm:text-base" id="header-remaining">0 tasks remaining</p>
+                <div class="text-sm font-semibold text-indigo-100" id="progress-text">0%</div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-white/20 rounded-full h-2 mb-6 overflow-hidden">
+                <div id="progress-bar-fill" class="bg-white h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+                <div class="bg-white/10 rounded-lg p-2 sm:p-3 backdrop-blur-sm border border-white/20">
+                    <div class="text-xl sm:text-2xl font-bold" id="stat-total">0</div>
+                    <div class="text-[10px] sm:text-xs text-indigo-100 uppercase tracking-wider mt-1">Total</div>
+                </div>
+                <div class="bg-white/10 rounded-lg p-2 sm:p-3 backdrop-blur-sm border border-white/20">
+                    <div class="text-xl sm:text-2xl font-bold" id="stat-done">0</div>
+                    <div class="text-[10px] sm:text-xs text-indigo-100 uppercase tracking-wider mt-1">Done</div>
+                </div>
+                <div class="bg-white/10 rounded-lg p-2 sm:p-3 backdrop-blur-sm border border-white/20">
+                    <div class="text-xl sm:text-2xl font-bold" id="stat-pending">0</div>
+                    <div class="text-[10px] sm:text-xs text-indigo-100 uppercase tracking-wider mt-1">Pending</div>
+                </div>
+                <div id="stat-overdue-card" class="rounded-lg p-2 sm:p-3 backdrop-blur-sm border transition-colors bg-white/10 border-white/20">
+                    <div class="text-xl sm:text-2xl font-bold text-white" id="stat-overdue">0</div>
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider mt-1 text-indigo-100" id="stat-overdue-label">Overdue</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <div class="grid grid-cols-4 border-b border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 transition-colors">
+            <button type="button" onclick="switchMainTab('tasks')" id="tab-btn-tasks" class="py-3 px-1 text-center text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 transition-all truncate">📋 Tasks</button>
+            <button type="button" onclick="switchMainTab('cashflow')" id="tab-btn-cashflow" class="py-3 px-1 text-center text-xs sm:text-sm font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-indigo-500 dark:hover:text-indigo-400 transition-all truncate">💰 Cashflow</button>
+            <button type="button" onclick="switchMainTab('ibadah')" id="tab-btn-ibadah" class="py-3 px-1 text-center text-xs sm:text-sm font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-indigo-500 dark:hover:text-indigo-400 transition-all truncate">🕌 Ibadah</button>
+            <button type="button" onclick="switchMainTab('targets')" id="tab-btn-targets" class="py-3 px-1 text-center text-xs sm:text-sm font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-indigo-500 dark:hover:text-indigo-400 transition-all truncate">🎯 Targets</button>
+        </div>
+
+        <!-- ======================= TASKS VIEW ======================= -->
+        <div id="tasks-view" class="block">
+            <!-- Form Tambah Tugas -->
+            <form id="add-task-form" class="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex flex-col gap-2.5 transition-colors duration-300">
+                <input
+                    type="text"
+                    id="task-input"
+                    placeholder="What needs to be done?"
+                    class="w-full min-w-0 px-4 py-3 rounded-xl border-none shadow-inner bg-white dark:bg-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                    <select
+                        id="assignee-input"
+                        class="w-full min-w-0 px-3 py-2.5 rounded-xl text-sm border-none shadow-inner bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer">
+                        <option value="">Assignee</option>
+                    </select>
+                    <input
+                        type="datetime-local"
+                        id="date-input"
+                        class="w-full min-w-0 px-3 py-2.5 rounded-xl text-sm border-none shadow-inner bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
+                        title="Set Due Date & Time"
+                    />
+                </div>
+                <div class="flex items-stretch gap-2 w-full">
+                    <select id="recurrence-input" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-sm border-none shadow-inner bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer" title="Repeat Routine">
+                        <option value="none">No Repeat</option>
+                        <option value="hourly">Hourly</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekdays">Every Weekday</option>
+                        <option value="weekends">Every Weekend</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                    <button
+                        type="submit"
+                        id="submit-btn"
+                        disabled
+                        class="shrink-0 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                        aria-label="Add task"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Add</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Filter Status Tugas -->
+            <div id="filters-container" class="hidden transition-colors duration-300">
+                <div class="flex flex-wrap justify-between items-center gap-2 px-5 sm:px-6 py-3 border-b border-slate-100 dark:border-slate-700 text-sm">
+                    <div class="flex gap-4 text-slate-500 dark:text-slate-400 font-medium">
+                        <button type="button" id="filter-all" onclick="setFilter('all')" class="transition-colors text-indigo-600 dark:text-indigo-400 font-semibold">All</button>
+                        <button type="button" id="filter-active" onclick="setFilter('active')" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Active</button>
+                        <button type="button" id="filter-completed" onclick="setFilter('completed')" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Completed</button>
+                    </div>
+                    <button type="button" id="clear-completed-btn" onclick="clearCompleted()" class="hidden text-xs sm:text-sm text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors">
+                        Clear completed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter per Assignee -->
+            <div id="assignee-filters-container" class="hidden px-5 sm:px-6 py-2 border-b border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 items-center gap-2 overflow-x-auto hide-scrollbar text-xs transition-colors duration-300"></div>
+
+            <!-- Daftar Tugas -->
+            <ul id="task-list" class="divide-y divide-slate-100 dark:divide-slate-700 max-h-[55vh] overflow-y-auto transition-colors duration-300"></ul>
+        </div>
+
+        <!-- ======================= TARGETS VIEW ======================= -->
+        <div id="targets-view" class="hidden flex-col gap-4 p-4 bg-slate-50/50 dark:bg-slate-800/20 min-h-[50vh] transition-colors max-h-[65vh] overflow-y-auto">
+            <button type="button" id="create-target-btn" onclick="openTargetModal()" class="w-full py-3.5 border-2 border-dashed border-indigo-300 dark:border-indigo-700 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-all flex items-center justify-center gap-2 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                Create New Target
+            </button>
+            <div id="target-readonly-banner" class="hidden text-xs text-center text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/60 py-2 px-3 rounded-xl">
+                Mode Lihat Saja (Hanya <strong>Fiky</strong> atau <strong>Tata</strong> yang dapat mengubah target &amp; bintang)
+            </div>
+            <div id="target-list" class="flex flex-col gap-4 pb-4"></div>
+        </div>
+
+        <!-- ======================= CASHFLOW VIEW ======================= -->
+        <div id="cashflow-view" class="hidden flex-col gap-4 p-4 bg-slate-50/50 dark:bg-slate-800/20 min-h-[50vh] transition-colors max-h-[68vh] overflow-y-auto">
+
+            <!-- Status Sinkronisasi Google Spreadsheet (Khusus Cashflow) -->
+            <div class="bg-white dark:bg-slate-700 px-3.5 py-2.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="cf-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                    <div class="flex flex-col min-w-0">
+                        <span id="cf-sync-status" class="text-xs font-bold text-slate-700 dark:text-slate-100 truncate">Penyimpanan Lokal</span>
+                        <span id="cf-sync-sub" class="text-[10px] text-slate-400 dark:text-slate-300 truncate">Belum terhubung ke Google Sheets</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="cf-refresh-btn" onclick="syncCashflowFromSheets({ silent: false })" class="hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/40 dark:hover:text-indigo-300 transition-colors" title="Tarik data terbaru dari Sheet Cashflow" aria-label="Sinkronkan ulang Cashflow">
+                        <svg id="cf-refresh-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                    <button type="button" onclick="openSheetsModal()" class="px-2.5 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-[11px] font-semibold transition-colors flex items-center gap-1" title="Pengaturan Google Spreadsheet">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Sheets</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Tetap (7 Hari, Bulan Ini, Tahun Ini) -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="min-w-0 bg-white dark:bg-slate-700 p-2 sm:p-2.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600">
+                    <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase truncate">7 Hari Terakhir</div>
+                    <div id="cf-week" class="text-xs sm:text-sm font-bold text-slate-700 dark:text-white mt-1 truncate">Rp 0</div>
+                </div>
+                <div class="min-w-0 bg-white dark:bg-slate-700 p-2 sm:p-2.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600">
+                    <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase truncate">Bulan Ini</div>
+                    <div id="cf-month" class="text-xs sm:text-sm font-bold text-slate-700 dark:text-white mt-1 truncate">Rp 0</div>
+                </div>
+                <div class="min-w-0 bg-white dark:bg-slate-700 p-2 sm:p-2.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600">
+                    <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase truncate">Tahun Ini</div>
+                    <div id="cf-year" class="text-xs sm:text-sm font-bold text-slate-700 dark:text-white mt-1 truncate">Rp 0</div>
+                </div>
+            </div>
+
+            <!-- Rekap Rentang Tanggal (Custom Date Range) -->
+            <div class="bg-white dark:bg-slate-700 p-3.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                        📅 Rekap Rentang Tanggal
+                    </span>
+                    <button type="button" onclick="resetCashflowRange()" id="cf-range-reset" class="hidden text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                        Reset
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                    <div class="flex flex-col gap-1 min-w-0">
+                        <label for="cf-range-start" class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Dari Tanggal</label>
+                        <input type="date" id="cf-range-start" class="w-full min-w-0 px-3 py-2 rounded-lg text-xs sm:text-sm border-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner cursor-pointer">
+                    </div>
+                    <div class="flex flex-col gap-1 min-w-0">
+                        <label for="cf-range-end" class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Sampai Tanggal</label>
+                        <input type="date" id="cf-range-end" class="w-full min-w-0 px-3 py-2 rounded-lg text-xs sm:text-sm border-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner cursor-pointer">
+                    </div>
+                </div>
+                <p id="cf-range-warning" class="hidden text-[11px] text-rose-500 dark:text-rose-400 font-medium">
+                    Tanggal mulai tidak boleh lebih besar dari tanggal akhir.
+                </p>
+                <div id="cf-range-summary" class="hidden flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-600">
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-300">
+                        <span id="cf-range-label" class="font-medium truncate">Periode terpilih</span>
+                        <span id="cf-range-count" class="shrink-0 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 px-2 py-0.5 rounded-full font-semibold">0 transaksi</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="min-w-0 bg-emerald-50/70 dark:bg-emerald-900/20 p-2 rounded-lg border border-emerald-100 dark:border-emerald-800/40">
+                            <div class="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold uppercase truncate">Masuk (Debet)</div>
+                            <div id="cf-range-in" class="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">Rp 0</div>
+                        </div>
+                        <div class="min-w-0 bg-rose-50/70 dark:bg-rose-900/20 p-2 rounded-lg border border-rose-100 dark:border-rose-800/40">
+                            <div class="text-[9px] text-rose-600 dark:text-rose-400 font-bold uppercase truncate">Keluar (Kredit)</div>
+                            <div id="cf-range-out" class="text-[11px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5 truncate">Rp 0</div>
+                        </div>
+                        <div class="min-w-0 bg-slate-50 dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-600">
+                            <div class="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase truncate">Saldo</div>
+                            <div id="cf-range-net" class="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-white mt-0.5 truncate">Rp 0</div>
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-300 cursor-pointer select-none pt-0.5">
+                        <input type="checkbox" id="cf-range-filter-list" checked class="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                        <span>Tampilkan daftar transaksi sesuai rentang tanggal</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Form Catat Cashflow -->
+            <form id="add-cashflow-form" class="flex flex-col gap-2.5 bg-white dark:bg-slate-700 p-3.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600">
+                <div class="flex flex-col sm:flex-row gap-2 w-full">
+                    <input type="text" id="cf-desc" placeholder="Keterangan / Sumber" class="flex-1 min-w-0 w-full px-3 py-2.5 rounded-lg text-sm border-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner" required>
+                    <select id="cf-type" class="sm:w-40 min-w-0 w-full px-3 py-2.5 rounded-lg text-sm border-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner cursor-pointer">
+                        <option value="in">Pemasukan (+)</option>
+                        <option value="out">Pengeluaran (-)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                    <input type="number" id="cf-amount" min="1" step="any" placeholder="Nominal (Rp)" class="w-full min-w-0 px-3 py-2.5 rounded-lg text-sm border-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner" required>
+                    <input type="date" id="cf-date" class="w-full min-w-0 px-3 py-2.5 rounded-lg text-sm border-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner" required>
+                </div>
+                <button type="submit" id="cf-submit-btn" class="w-full mt-0.5 py-2.5 bg-emerald-600 text-white text-sm font-bold rounded-lg hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm">
+                    Catat Cashflow
+                </button>
+            </form>
+
+            <!-- Daftar Transaksi Cashflow -->
+            <div id="cashflow-list" class="flex flex-col gap-2 pb-4"></div>
+        </div>
+
+        <!-- ======================= IBADAH VIEW ======================= -->
+        <div id="ibadah-view" class="hidden flex-col gap-4 p-4 bg-slate-50/50 dark:bg-slate-800/20 min-h-[50vh] transition-colors max-h-[60vh] overflow-y-auto">
+            <div class="text-center mb-2 bg-indigo-50 dark:bg-indigo-900/30 p-3 rounded-xl border border-indigo-100 dark:border-indigo-800">
+                <h2 class="text-lg font-bold text-indigo-800 dark:text-indigo-200" id="ibadah-date-display">Today</h2>
+                <p class="text-xs text-indigo-500 dark:text-indigo-400 mt-1">Jadwal Shalat 5 Waktu (GMT+7)</p>
+            </div>
+            <div id="ibadah-list" class="flex flex-col gap-3 pb-4"></div>
+        </div>
+    </div>
+
+    <!-- ======================= MODALS ======================= -->
+
+    <!-- Edit Task Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm hidden justify-center items-center z-50 transition-opacity duration-300 opacity-0 px-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-100 dark:border-slate-700 transform transition-all">
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Edit Task</h2>
+                <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" aria-label="Tutup modal edit">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form id="edit-task-form" class="flex flex-col gap-4">
+                <input type="hidden" id="edit-task-id" />
+                <div>
+                    <label for="edit-task-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Task Description</label>
+                    <input type="text" id="edit-task-input" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" required />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-assignee-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Assignee</label>
+                        <select id="edit-assignee-input" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer">
+                            <option value="">Unassigned</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-recurrence-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Repeat</label>
+                        <select id="edit-recurrence-input" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                            <option value="none">No Repeat</option>
+                            <option value="hourly">Hourly</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekdays">Every Weekday</option>
+                            <option value="weekends">Every Weekend</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="edit-date-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Due Date &amp; Time</label>
+                    <input type="datetime-local" id="edit-date-input" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
+                </div>
+                <div class="flex justify-end gap-3 mt-4">
+                    <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 rounded-xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all shadow-sm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Target Modal -->
+    <div id="target-modal" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm hidden justify-center items-center z-50 transition-opacity duration-300 opacity-0 px-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-100 dark:border-slate-700 transform transition-all">
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Create Target Goal</h2>
+                <button type="button" onclick="closeTargetModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" aria-label="Tutup modal target">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form id="create-target-form" class="flex flex-col gap-4">
+                <div>
+                    <label for="target-name-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Target Name</label>
+                    <input type="text" id="target-name-input" placeholder="e.g. Weekly Workout Target" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" required />
+                </div>
+                <div>
+                    <label for="target-count-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Target Goal (Grid Size)</label>
+                    <select id="target-count-input" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer">
+                        <option value="8">8 Check-ins (1 Row)</option>
+                        <option value="16" selected>16 Check-ins (2 Rows)</option>
+                        <option value="24">24 Check-ins (3 Rows)</option>
+                        <option value="32">32 Check-ins (4 Rows)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="target-reward-name" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Reward / Prize</label>
+                        <input type="text" id="target-reward-name" placeholder="e.g. Free Coffee" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" required />
+                    </div>
+                    <div>
+                        <label for="target-reward-image" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Reward Image (Optional)</label>
+                        <input type="file" id="target-reward-image" accept="image/*" class="w-full px-2 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-900/50 dark:file:text-indigo-300" />
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 mt-4">
+                    <button type="button" onclick="closeTargetModal()" class="px-5 py-2.5 rounded-xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all shadow-sm">Save Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pengaturan Google Spreadsheet Modal (Khusus Cashflow) -->
+    <div id="sheets-modal" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-900/70 backdrop-blur-sm hidden justify-center items-center z-50 transition-opacity duration-300 opacity-0 px-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-100 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 dark:text-white">Koneksi Google Sheets</h2>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Hanya untuk membaca &amp; menyimpan tab <strong>Cashflow</strong></p>
+                </div>
+                <button type="button" onclick="closeSheetsModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" aria-label="Tutup pengaturan Sheets">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <div class="mb-4 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40 text-[11px] text-emerald-800 dark:text-emerald-200 leading-relaxed">
+                <p class="font-bold mb-1">Header baris 1 sheet <code>Cashflow</code>:</p>
+                <p class="break-words font-mono text-[10px]">Penulis | Tanggal | Pemasukan / Pengeluaran | Keterangan / Sumber | Debet | Kredit | Nominal</p>
+            </div>
+
+            <p id="sheets-default-note" class="hidden mb-3 p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-200 text-[11px]">
+                URL default sudah tertanam di kode GitHub. Mengosongkan input di bawah akan kembali memakai URL default tersebut.
+            </p>
+
+            <form id="sheets-config-form" class="flex flex-col gap-3.5">
+                <div>
+                    <label for="sheets-url-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">URL Web App Apps Script</label>
+                    <input type="url" id="sheets-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                    <label for="sheets-token-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Token Keamanan (Opsional)</label>
+                    <input type="password" id="sheets-token-input" placeholder="Kosongkan jika tidak diatur di Code.gs" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 transition-colors shadow-sm">
+                    Simpan &amp; Hubungkan
+                </button>
+            </form>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-2">
+                <button type="button" id="sheets-upload-btn" onclick="uploadLocalCashflowToSheets()" class="w-full py-2.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
+                    Upload / Sinkronkan Data Lokal ke Sheet
+                </button>
+                <button type="button" id="sheets-disconnect-btn" onclick="disconnectSheets()" class="w-full py-2 text-xs font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-xl transition-colors">
+                    Hapus Koneksi Custom di Browser Ini
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (Pengganti confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden justify-center items-center z-[90] transition-opacity duration-200 opacity-0 px-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-100 dark:border-slate-700 text-center">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-800 dark:text-white mb-2">Konfirmasi</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 dark:text-slate-300 mb-6"></p>
+            <div class="flex gap-3 justify-center">
+                <button type="button" id="confirm-cancel-btn" class="flex-1 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">Batal</button>
+                <button type="button" id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl font-semibold text-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth/Login Modal -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md justify-center items-center z-[100] transition-opacity duration-300 hidden opacity-0 px-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 sm:p-8 border border-slate-100 dark:border-slate-700 transform transition-all text-center">
+            <div class="w-16 h-16 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-inner">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Join Family Hub</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Masukkan nama Anda untuk mulai berkolaborasi.</p>
+
+            <form id="auth-form" class="flex flex-col gap-4">
+                <input type="text" id="auth-username" placeholder="Nama Anda (mis. Fiky, Tata)" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-center font-medium" required />
+
+                <div id="existing-users-container" class="hidden flex-col gap-2 mb-2">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider text-left">Atau pilih akun yang tersedia:</p>
+                    <div id="existing-users-list" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all shadow-md">Masuk ke Aplikasi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         FILE: javascript.js
+         Jika ingin dipisah ke file sendiri di GitHub:
+         1. Salin seluruh isi di dalam tag <script>...</script> ini ke javascript.js
+         2. Ganti tag <script>...</script> ini dengan:
+            <script src="javascript.js"></script>
+         ===================================================================== -->
+    <script>
+        /* =================================================================
+           KONFIGURASI GOOGLE SPREADSHEET UNTUK GITHUB PAGES
+           -----------------------------------------------------------------
+           Setelah Anda men-deploy Code.gs sebagai Web App di Google Sheets,
+           tempelkan URL Web App (.../exec) di bawah ini agar seluruh anggota
+           keluarga otomatis terhubung saat membuka link GitHub Pages.
+           ================================================================= */
+        const DEFAULT_SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbwUons2k96oCQX1hV7aq5u-C-uZEGbQzy-8fldxUr_u0rXeUc-yLWWuoQThsOqclJP9/exec';
+        const DEFAULT_SHEETS_TOKEN = 'FiTaFamilyHub';
+
+        // --- Storage Keys ---
+        const STORAGE_KEYS = {
+            theme: 'theme',
+            tasks: 'tasks',
+            users: 'registeredUsers',
+            currentUser: 'currentUser',
+            targets: 'targets',
+            cashflow: 'cashflow',
+            ibadah: 'ibadah',
+            sheetsUrl: 'familyHubSheetsUrl',
+            sheetsToken: 'familyHubSheetsToken',
+            sheetsLastSync: 'familyHubSheetsLastSync'
+        };
+
+        // --- Helper Keamanan HTML & Atribut ---
+        const escapeHtml = (value) => String(value === null || value === undefined ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const escapeAttr = (value) => escapeHtml(value);
+
+        // --- Helper Konfigurasi Sheets Aktif ---
+        const getSheetsUrl = () => {
+            const customUrl = (localStorage.getItem(STORAGE_KEYS.sheetsUrl) || '').trim();
+            return customUrl || DEFAULT_SHEETS_API_URL.trim();
+        };
+
+        const getSheetsToken = () => {
+            const customToken = localStorage.getItem(STORAGE_KEYS.sheetsToken);
+            if (customToken !== null && customToken !== '') return customToken;
+            return DEFAULT_SHEETS_TOKEN;
+        };
+
+        const isValidSheetsUrl = (url) => {
+            return typeof url === 'string' && url.startsWith('https://script.google.com/') && url.includes('/exec');
+        };
+
+        // --- Theme Management ---
+        const htmlEl = document.documentElement;
+        const themeIconSun = document.getElementById('theme-icon-sun');
+        const themeIconMoon = document.getElementById('theme-icon-moon');
+
+        if (localStorage.getItem(STORAGE_KEYS.theme) === 'dark' || (!(STORAGE_KEYS.theme in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlEl.classList.add('dark');
+            themeIconSun.classList.remove('hidden');
+        } else {
+            htmlEl.classList.remove('dark');
+            themeIconMoon.classList.remove('hidden');
+        }
+
+        window.toggleTheme = () => {
+            if (htmlEl.classList.contains('dark')) {
+                htmlEl.classList.remove('dark');
+                localStorage.setItem(STORAGE_KEYS.theme, 'light');
+                themeIconSun.classList.add('hidden');
+                themeIconMoon.classList.remove('hidden');
+            } else {
+                htmlEl.classList.add('dark');
+                localStorage.setItem(STORAGE_KEYS.theme, 'dark');
+                themeIconMoon.classList.add('hidden');
+                themeIconSun.classList.remove('hidden');
+            }
+        };
+
+        // --- State Management ---
+        let tasks = [];
+        let currentFilter = 'all'; // 'all', 'active', 'completed'
+        let currentAssigneeFilter = '';
+        let currentUser = null;
+        let registeredUsers = [];
+        let targets = [];
+        let targetBase64Image = null;
+        let cashflow = [];
+        let ibadah = {};
+
+        // State sinkronisasi Sheets
+        let sheetsSyncState = 'idle'; // 'idle' | 'syncing' | 'ok' | 'error'
+        let sheetsLastError = '';
+        let isCashflowSubmitting = false;
+
+        // Muat data dari LocalStorage
+        try {
+            const savedTasks = localStorage.getItem(STORAGE_KEYS.tasks);
+            if (savedTasks) tasks = JSON.parse(savedTasks);
+
+            const savedUsers = localStorage.getItem(STORAGE_KEYS.users);
+            if (savedUsers) registeredUsers = JSON.parse(savedUsers);
+
+            const savedTargets = localStorage.getItem(STORAGE_KEYS.targets);
+            if (savedTargets) targets = JSON.parse(savedTargets);
+
+            const savedCashflow = localStorage.getItem(STORAGE_KEYS.cashflow);
+            if (savedCashflow) cashflow = JSON.parse(savedCashflow);
+
+            const savedIbadah = localStorage.getItem(STORAGE_KEYS.ibadah);
+            if (savedIbadah) ibadah = JSON.parse(savedIbadah);
+
+            currentUser = localStorage.getItem(STORAGE_KEYS.currentUser) || null;
+        } catch (error) {
+            console.error('Gagal memuat data dari localStorage:', error);
+        }
+
+        // Data awal bila tasks kosong
+        if (!Array.isArray(tasks) || tasks.length === 0) {
+            tasks = [
+                { id: 1, text: 'Selamat datang di Family Hub!', completed: false, dueDate: '2026-12-31T10:00', assignee: '', recurrence: 'none', createdBy: 'System' }
+            ];
+        }
+
+        // --- Referensi Elemen DOM ---
+        const taskInput = document.getElementById('task-input');
+        const assigneeInput = document.getElementById('assignee-input');
+        const dateInput = document.getElementById('date-input');
+        const recurrenceInput = document.getElementById('recurrence-input');
+        const addForm = document.getElementById('add-task-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const taskListEl = document.getElementById('task-list');
+        const filtersContainer = document.getElementById('filters-container');
+        const assigneeFiltersContainer = document.getElementById('assignee-filters-container');
+
+        // Edit Modal Elements
+        const editModal = document.getElementById('edit-modal');
+        const editForm = document.getElementById('edit-task-form');
+        const editTaskId = document.getElementById('edit-task-id');
+        const editTaskInput = document.getElementById('edit-task-input');
+        const editAssigneeInput = document.getElementById('edit-assignee-input');
+        const editDateInput = document.getElementById('edit-date-input');
+        const editRecurrenceInput = document.getElementById('edit-recurrence-input');
+
+        // Auth Elements
+        const authModal = document.getElementById('auth-modal');
+        const authForm = document.getElementById('auth-form');
+        const authUsername = document.getElementById('auth-username');
+        const existingUsersContainer = document.getElementById('existing-users-container');
+        const existingUsersList = document.getElementById('existing-users-list');
+        const userProfileBtn = document.getElementById('user-profile-btn');
+        const currentUsernameDisplay = document.getElementById('current-username-display');
+
+        // Views & Tabs
+        const tasksView = document.getElementById('tasks-view');
+        const targetsView = document.getElementById('targets-view');
+        const cashflowView = document.getElementById('cashflow-view');
+        const ibadahView = document.getElementById('ibadah-view');
+        const tabBtnTasks = document.getElementById('tab-btn-tasks');
+        const tabBtnTargets = document.getElementById('tab-btn-targets');
+        const tabBtnCashflow = document.getElementById('tab-btn-cashflow');
+        const tabBtnIbadah = document.getElementById('tab-btn-ibadah');
+        const createTargetBtn = document.getElementById('create-target-btn');
+
+        // Target Modal Elements
+        const targetModal = document.getElementById('target-modal');
+        const createTargetForm = document.getElementById('create-target-form');
+        const targetNameInput = document.getElementById('target-name-input');
+        const targetCountInput = document.getElementById('target-count-input');
+        const targetRewardName = document.getElementById('target-reward-name');
+        const targetRewardImage = document.getElementById('target-reward-image');
+
+        // Cashflow Elements
+        const addCashflowForm = document.getElementById('add-cashflow-form');
+        const cfDesc = document.getElementById('cf-desc');
+        const cfType = document.getElementById('cf-type');
+        const cfAmount = document.getElementById('cf-amount');
+        const cfDateInput = document.getElementById('cf-date');
+        const cfSubmitBtn = document.getElementById('cf-submit-btn');
+        const cfRangeStart = document.getElementById('cf-range-start');
+        const cfRangeEnd = document.getElementById('cf-range-end');
+        const cfRangeFilterList = document.getElementById('cf-range-filter-list');
+
+        // Sheets Modal Elements
+        const sheetsModal = document.getElementById('sheets-modal');
+        const sheetsConfigForm = document.getElementById('sheets-config-form');
+        const sheetsUrlInput = document.getElementById('sheets-url-input');
+        const sheetsTokenInput = document.getElementById('sheets-token-input');
+        const sheetsDefaultNote = document.getElementById('sheets-default-note');
+        const sheetsUploadBtn = document.getElementById('sheets-upload-btn');
+        const sheetsDisconnectBtn = document.getElementById('sheets-disconnect-btn');
+
+        // Confirm Modal Elements
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmTitle = document.getElementById('confirm-title');
+        const confirmMessage = document.getElementById('confirm-message');
+        const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+        const confirmOkBtn = document.getElementById('confirm-ok-btn');
+
+        // --- Core Helpers ---
+        let toastTimeout = null;
+        const showToast = (msg) => {
+            const toastEl = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toastEl || !toastMsg) return;
+            toastMsg.innerText = msg;
+            toastEl.classList.remove('hidden');
+            toastEl.classList.add('flex');
+            setTimeout(() => toastEl.classList.remove('opacity-0'), 10);
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.add('opacity-0');
+                setTimeout(() => {
+                    toastEl.classList.add('hidden');
+                    toastEl.classList.remove('flex');
+                }, 300);
+            }, 3200);
+        };
+
+        // Modal konfirmasi kustom pengganti confirm()
+        let pendingConfirmResolver = null;
+        const showConfirmDialog = (title, message, okLabel = 'Hapus') => {
+            return new Promise((resolve) => {
+                pendingConfirmResolver = resolve;
+                confirmTitle.innerText = title;
+                confirmMessage.innerText = message;
+                confirmOkBtn.innerText = okLabel;
+                confirmModal.classList.remove('hidden');
+                confirmModal.classList.add('flex');
+                setTimeout(() => confirmModal.classList.remove('opacity-0'), 10);
+            });
+        };
+
+        const closeConfirmDialog = (result) => {
+            confirmModal.classList.add('opacity-0');
+            setTimeout(() => {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+                if (pendingConfirmResolver) {
+                    const resolve = pendingConfirmResolver;
+                    pendingConfirmResolver = null;
+                    resolve(result);
+                }
+            }, 200);
+        };
+
+        confirmCancelBtn.addEventListener('click', () => closeConfirmDialog(false));
+        confirmOkBtn.addEventListener('click', () => closeConfirmDialog(true));
+
+        const isTargetAdmin = () => {
+            if (!currentUser) return false;
+            const name = currentUser.toLowerCase();
+            return name === 'fiky' || name === 'tata';
+        };
+
+        // Mendapatkan tanggal hari ini dalam zona waktu GMT+7 (Asia/Jakarta)
+        const getGMT7DateString = () => {
+            try {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Jakarta',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).format(new Date());
+            } catch (_) {
+                const d = new Date();
+                const utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+                const gmt7 = new Date(utc + (3600000 * 7));
+                return gmt7.toISOString().split('T')[0];
+            }
+        };
+
+        const formatRp = (num) => {
+            const safeNum = isFinite(Number(num)) ? Number(num) : 0;
+            return 'Rp ' + safeNum.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+        };
+
+        const formatSignedRp = (num) => (num < 0 ? '-' : '') + formatRp(Math.abs(num));
+
+        const formatDueDate = (dateString) => {
+            if (!dateString) return '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+                const [year, month, day] = dateString.split('-').map(Number);
+                return new Date(year, month - 1, day).toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+            const d = new Date(dateString);
+            if (isNaN(d.getTime())) return String(dateString);
+            return d.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        };
+
+        const saveTasks = () => {
+            localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+            render();
+        };
+
+        const saveCashflowLocal = () => {
+            localStorage.setItem(STORAGE_KEYS.cashflow, JSON.stringify(cashflow));
+        };
+
+        // --- Auth Functions ---
+        window.login = (username) => {
+            const name = String(username || '').trim();
+            if (!name) return;
+
+            currentUser = name;
+            localStorage.setItem(STORAGE_KEYS.currentUser, currentUser);
+
+            if (!registeredUsers.includes(currentUser)) {
+                registeredUsers.push(currentUser);
+                localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(registeredUsers));
+            }
+
+            authModal.classList.add('opacity-0');
+            setTimeout(() => {
+                authModal.classList.add('hidden');
+                authModal.classList.remove('flex');
+            }, 300);
+
+            render();
+            renderCashflow();
+            renderIbadah();
+        };
+
+        window.logout = () => {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.currentUser);
+            showAuthModal();
+        };
+
+        const showAuthModal = () => {
+            authUsername.value = '';
+            if (registeredUsers.length > 0) {
+                existingUsersContainer.classList.remove('hidden');
+                existingUsersContainer.classList.add('flex');
+                existingUsersList.innerHTML = registeredUsers.map(u =>
+                    `<button type="button" data-username="${escapeAttr(u)}" onclick="login(this.dataset.username)" class="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">${escapeHtml(u)}</button>`
+                ).join('');
+            } else {
+                existingUsersContainer.classList.add('hidden');
+                existingUsersContainer.classList.remove('flex');
+            }
+
+            authModal.classList.remove('hidden');
+            authModal.classList.add('flex');
+            setTimeout(() => authModal.classList.remove('opacity-0'), 10);
+        };
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            login(authUsername.value);
+        });
+
+        // --- Task Actions ---
+        window.toggleTaskCompletion = (id) => {
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex === -1) return;
+
+            const task = tasks[taskIndex];
+            const wasCompleted = task.completed;
+            const newCompletedState = !task.completed;
+
+            tasks[taskIndex] = {
+                ...task,
+                completed: newCompletedState,
+                completedBy: newCompletedState ? currentUser : null
+            };
+
+            if (!wasCompleted && tasks[taskIndex].completed && task.recurrence && task.recurrence !== 'none') {
+                generateNextRecurringTask(task);
+            }
+
+            saveTasks();
+        };
+
+        const generateNextRecurringTask = (task) => {
+            let nextDate = new Date();
+            let hasTime = false;
+
+            if (task.dueDate) {
+                if (task.dueDate.includes('T')) {
+                    nextDate = new Date(task.dueDate);
+                    hasTime = true;
+                } else {
+                    const [y, m, d] = task.dueDate.split('-').map(Number);
+                    nextDate = new Date(y, m - 1, d);
+                }
+            }
+
+            switch (task.recurrence) {
+                case 'hourly':
+                    nextDate.setHours(nextDate.getHours() + 1);
+                    hasTime = true;
+                    break;
+                case 'daily':
+                    nextDate.setDate(nextDate.getDate() + 1);
+                    break;
+                case 'weekdays':
+                    nextDate.setDate(nextDate.getDate() + 1);
+                    while (nextDate.getDay() === 0 || nextDate.getDay() === 6) {
+                        nextDate.setDate(nextDate.getDate() + 1);
+                    }
+                    break;
+                case 'weekends':
+                    nextDate.setDate(nextDate.getDate() + 1);
+                    while (nextDate.getDay() !== 0 && nextDate.getDay() !== 6) {
+                        nextDate.setDate(nextDate.getDate() + 1);
+                    }
+                    break;
+                case 'weekly':
+                    nextDate.setDate(nextDate.getDate() + 7);
+                    break;
+                case 'monthly':
+                    nextDate.setMonth(nextDate.getMonth() + 1);
+                    break;
+                case 'yearly':
+                    nextDate.setFullYear(nextDate.getFullYear() + 1);
+                    break;
+            }
+
+            let nextDateString = '';
+            if (hasTime) {
+                const tzOffset = nextDate.getTimezoneOffset() * 60000;
+                nextDateString = new Date(nextDate - tzOffset).toISOString().slice(0, 16);
+            } else {
+                const y = nextDate.getFullYear();
+                const m = String(nextDate.getMonth() + 1).padStart(2, '0');
+                const d = String(nextDate.getDate()).padStart(2, '0');
+                nextDateString = `${y}-${m}-${d}`;
+            }
+
+            const newTask = {
+                ...task,
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                completed: false,
+                dueDate: nextDateString,
+                completedBy: null,
+                createdBy: 'System (Auto)'
+            };
+
+            tasks.unshift(newTask);
+        };
+
+        window.deleteTask = (id) => {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+        };
+
+        window.clearCompleted = () => {
+            tasks = tasks.filter(task => !task.completed);
+            saveTasks();
+        };
+
+        // --- Navigasi Tab Utama ---
+        window.switchMainTab = (tab) => {
+            tasksView.classList.replace('block', 'hidden');
+            targetsView.classList.replace('flex', 'hidden');
+            cashflowView.classList.replace('flex', 'hidden');
+            ibadahView.classList.replace('flex', 'hidden');
+
+            const activeTabClass = 'py-3 px-1 text-center text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 transition-all truncate';
+            const inactiveTabClass = 'py-3 px-1 text-center text-xs sm:text-sm font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-indigo-500 dark:hover:text-indigo-400 transition-all truncate';
+
+            tabBtnTasks.className = inactiveTabClass;
+            tabBtnTargets.className = inactiveTabClass;
+            tabBtnCashflow.className = inactiveTabClass;
+            tabBtnIbadah.className = inactiveTabClass;
+
+            if (tab === 'tasks') {
+                tasksView.classList.replace('hidden', 'block');
+                tabBtnTasks.className = activeTabClass;
+            } else if (tab === 'targets') {
+                targetsView.classList.replace('hidden', 'flex');
+                tabBtnTargets.className = activeTabClass;
+            } else if (tab === 'cashflow') {
+                cashflowView.classList.replace('hidden', 'flex');
+                tabBtnCashflow.className = activeTabClass;
+                if (!cfDateInput.value) cfDateInput.value = getGMT7DateString();
+                renderCashflow();
+                if (isValidSheetsUrl(getSheetsUrl())) {
+                    syncCashflowFromSheets({ silent: true });
+                }
+            } else if (tab === 'ibadah') {
+                ibadahView.classList.replace('hidden', 'flex');
+                tabBtnIbadah.className = activeTabClass;
+                renderIbadah();
+            }
+        };
+
+        // --- Target Actions (Hanya Fiky / Tata) ---
+        window.openTargetModal = () => {
+            if (!isTargetAdmin()) return showToast('Hanya admin (Fiky / Tata) yang dapat membuat target!');
+            targetNameInput.value = '';
+            targetCountInput.value = '16';
+            targetRewardName.value = '';
+            targetRewardImage.value = '';
+            targetBase64Image = null;
+
+            targetModal.classList.remove('hidden');
+            targetModal.classList.add('flex');
+            setTimeout(() => targetModal.classList.remove('opacity-0'), 10);
+        };
+
+        window.closeTargetModal = () => {
+            targetModal.classList.add('opacity-0');
+            setTimeout(() => {
+                targetModal.classList.add('hidden');
+                targetModal.classList.remove('flex');
+            }, 300);
+        };
+
+        targetRewardImage.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) {
+                targetBase64Image = null;
+                return;
+            }
+            if (file.size > 1024 * 1024) {
+                showToast('Ukuran gambar cukup besar (>1MB). Disarankan gambar kecil agar penyimpanan lokal tidak penuh.');
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                targetBase64Image = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        createTargetForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!isTargetAdmin()) return showToast('Hanya admin (Fiky / Tata) yang dapat membuat target!');
+            const newTarget = {
+                id: Date.now(),
+                text: targetNameInput.value.trim(),
+                targetCount: parseInt(targetCountInput.value, 10),
+                currentCount: 0,
+                rewardText: targetRewardName.value.trim(),
+                rewardImage: targetBase64Image,
+                createdBy: currentUser
+            };
+            targets.unshift(newTarget);
+            saveTargets();
+            closeTargetModal();
+        });
+
+        const saveTargets = () => {
+            try {
+                localStorage.setItem(STORAGE_KEYS.targets, JSON.stringify(targets));
+            } catch (e) {
+                console.warn('Batas penyimpanan lokal tercapai:', e);
+                showToast('Penyimpanan lokal penuh! Coba pakai gambar hadiah yang lebih kecil.');
+            }
+            render();
+        };
+
+        window.deleteTarget = (id) => {
+            if (!isTargetAdmin()) return showToast('Hanya admin (Fiky / Tata) yang dapat menghapus target!');
+            targets = targets.filter(t => t.id !== id);
+            saveTargets();
+        };
+
+        window.toggleTargetCell = (targetId, cellIndex) => {
+            if (!isTargetAdmin()) return showToast('Hanya admin (Fiky / Tata) yang dapat memberikan bintang target!');
+            const target = targets.find(t => t.id === targetId);
+            if (!target) return;
+
+            if (target.currentCount === cellIndex + 1) {
+                target.currentCount = cellIndex;
+            } else {
+                target.currentCount = cellIndex + 1;
+                if (target.currentCount === target.targetCount && typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 150,
+                        spread: 80,
+                        origin: { y: 0.6 },
+                        colors: ['#facc15', '#6366f1', '#10b981', '#f43f5e']
+                    });
+                }
+            }
+            saveTargets();
+        };
+
+        const renderTargetsList = () => {
+            const targetListEl = document.getElementById('target-list');
+            if (targets.length === 0) {
+                targetListEl.innerHTML = `
+                    <div class="p-8 text-center text-slate-400 dark:text-slate-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-4 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>
+                        <p>Belum ada target. Buat target dan raih hadiahnya!</p>
+                    </div>`;
+                return;
+            }
+
+            targetListEl.innerHTML = targets.map(target => {
+                const rows = target.targetCount / 8;
+                let cellsHTML = '';
+                for (let i = 0; i < target.targetCount; i++) {
+                    const isStarred = i < target.currentCount;
+                    cellsHTML += `
+                        <div onclick="toggleTargetCell(${target.id}, ${i})" title="Step ${i + 1}"
+                             class="aspect-square bg-white dark:bg-slate-800 flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 ${isStarred ? 'shadow-inner' : 'hover:bg-slate-50 dark:hover:bg-slate-700'}">
+                            ${isStarred ? '<svg class="w-4/5 h-4/5 text-yellow-400 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>' : ''}
+                        </div>`;
+                }
+
+                const isComplete = target.currentCount >= target.targetCount;
+                return `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-1 shadow-sm border ${isComplete ? 'border-yellow-400 dark:border-yellow-500 shadow-yellow-400/20' : 'border-slate-200 dark:border-slate-700'} relative overflow-hidden transition-all">
+                    ${isComplete ? '<div class="absolute inset-0 bg-yellow-400/10 dark:bg-yellow-500/10 pointer-events-none"></div>' : ''}
+                    <div class="p-3 pb-2 flex justify-between items-center z-10 relative gap-2">
+                        <h3 class="font-bold text-base sm:text-lg text-slate-800 dark:text-white flex items-center gap-2 min-w-0 truncate">
+                            ${isComplete ? '🏆' : '🎯'} <span class="truncate">${escapeHtml(target.text)}</span>
+                        </h3>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-sm font-semibold ${isComplete ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-500 dark:text-slate-400'}">${target.currentCount} / ${target.targetCount}</span>
+                            ${isTargetAdmin() ? `<button type="button" onclick="deleteTarget(${target.id})" class="text-slate-400 hover:text-red-500 transition-colors" aria-label="Hapus target">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                            </button>` : ''}
+                        </div>
+                    </div>
+                    <div class="m-2 rounded-xl overflow-hidden bg-slate-900 dark:bg-slate-950 p-[2px]">
+                        <div class="grid gap-[2px]" style="grid-template-columns: repeat(8, minmax(0, 1fr)) minmax(68px, 1.8fr);">
+                            ${cellsHTML}
+                            <div class="${isComplete ? 'bg-yellow-50 dark:bg-yellow-900/30' : 'bg-amber-50 dark:bg-amber-900/30'} flex flex-col items-center justify-center p-1.5 sm:p-2 text-center relative overflow-hidden" style="grid-column: 9; grid-row: 1 / span ${rows};">
+                                ${target.rewardImage ? `<img src="${escapeAttr(target.rewardImage)}" alt="Hadiah" onerror="this.style.display='none'" class="w-full max-h-14 sm:max-h-16 object-contain mb-1 rounded drop-shadow-sm" />` : ''}
+                                <span class="relative z-10 text-[9px] sm:text-[10px] font-bold text-amber-700 dark:text-amber-500 uppercase tracking-wide leading-tight">Reward</span>
+                                <span class="relative z-10 text-[11px] sm:text-sm font-extrabold text-slate-800 dark:text-white mt-0.5 break-words leading-tight">${escapeHtml(target.rewardText)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        // --- Edit Task Modal Actions ---
+        window.openEditModal = (id) => {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            editTaskId.value = task.id;
+            editTaskInput.value = task.text;
+            editAssigneeInput.value = task.assignee || '';
+            editDateInput.value = task.dueDate || '';
+            editRecurrenceInput.value = task.recurrence || 'none';
+
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+            setTimeout(() => editModal.classList.remove('opacity-0'), 10);
+        };
+
+        window.closeEditModal = () => {
+            editModal.classList.add('opacity-0');
+            setTimeout(() => {
+                editModal.classList.add('hidden');
+                editModal.classList.remove('flex');
+            }, 300);
+        };
+
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = parseInt(editTaskId.value, 10);
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex !== -1) {
+                tasks[taskIndex] = {
+                    ...tasks[taskIndex],
+                    text: editTaskInput.value.trim(),
+                    assignee: editAssigneeInput.value.trim() || null,
+                    dueDate: editDateInput.value || null,
+                    recurrence: editRecurrenceInput.value || 'none'
+                };
+                saveTasks();
+                closeEditModal();
+            }
+        });
+
+        window.setFilter = (filterType) => {
+            currentFilter = filterType;
+            render();
+        };
+
+        window.setAssigneeFilter = (assignee) => {
+            currentAssigneeFilter = assignee;
+            render();
+        };
+
+        // --- Google Sheets Sync UI & API (Khusus Cashflow) ---
+        const updateSheetsSyncUI = () => {
+            const dot = document.getElementById('cf-sync-dot');
+            const status = document.getElementById('cf-sync-status');
+            const sub = document.getElementById('cf-sync-sub');
+            const refreshBtn = document.getElementById('cf-refresh-btn');
+            const refreshIcon = document.getElementById('cf-refresh-icon');
+            if (!dot || !status || !sub) return;
+
+            const url = getSheetsUrl();
+            const lastSync = localStorage.getItem(STORAGE_KEYS.sheetsLastSync);
+            const pendingCount = cashflow.filter(c => c.pendingSync).length;
+
+            if (!isValidSheetsUrl(url)) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+                status.innerText = 'Penyimpanan Lokal';
+                sub.innerText = 'Klik tombol Sheets untuk menghubungkan';
+                if (refreshBtn) refreshBtn.classList.add('hidden');
+                if (refreshIcon) refreshIcon.classList.remove('animate-sync-spin');
+                return;
+            }
+
+            if (refreshBtn) refreshBtn.classList.remove('hidden');
+
+            if (sheetsSyncState === 'syncing') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+                status.innerText = 'Menyinkronkan...';
+                sub.innerText = 'Mengakses sheet Cashflow';
+                if (refreshIcon) refreshIcon.classList.add('animate-sync-spin');
+            } else if (sheetsSyncState === 'error') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+                status.innerText = 'Gagal Sinkronisasi';
+                sub.innerText = sheetsLastError || 'Cek koneksi atau URL Web App';
+                if (refreshIcon) refreshIcon.classList.remove('animate-sync-spin');
+            } else {
+                dot.className = `w-2.5 h-2.5 rounded-full ${pendingCount > 0 ? 'bg-amber-400' : 'bg-emerald-500'} shrink-0`;
+                status.innerText = pendingCount > 0 ? `Sheet Cashflow (${pendingCount} tertunda)` : 'Terhubung: Sheet Cashflow';
+                sub.innerText = lastSync ? `Terakhir sinkron: ${lastSync}` : 'Siap membaca & mencatat data';
+                if (refreshIcon) refreshIcon.classList.remove('animate-sync-spin');
+            }
+        };
+
+        const formatNowTimeGMT7 = () => {
+            try {
+                return new Date().toLocaleTimeString('id-ID', {
+                    timeZone: 'Asia/Jakarta',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) + ' WIB';
+            } catch (_) {
+                return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            }
+        };
+
+        // Menggunakan Content-Type text/plain agar Google Apps Script tidak memicu CORS preflight OPTIONS
+        const postToSheets = async (payload) => {
+            const url = getSheetsUrl();
+            if (!isValidSheetsUrl(url)) {
+                throw new Error('URL Google Apps Script belum valid.');
+            }
+            const token = getSheetsToken();
+            const response = await fetch(url, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ ...payload, token })
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const json = await response.json();
+            if (!json.ok) {
+                throw new Error(json.error || 'Respons Google Sheets gagal.');
+            }
+            return json;
+        };
+
+        // Tarik data terbaru dari sheet 'Cashflow'
+        window.syncCashflowFromSheets = async ({ silent = false } = {}) => {
+            const url = getSheetsUrl();
+            if (!isValidSheetsUrl(url)) {
+                updateSheetsSyncUI();
+                if (!silent) showToast('Atur URL Web App Google Apps Script terlebih dahulu.');
+                return false;
+            }
+
+            sheetsSyncState = 'syncing';
+            sheetsLastError = '';
+            updateSheetsSyncUI();
+
+            try {
+                const token = getSheetsToken();
+                const sep = url.includes('?') ? '&' : '?';
+                const requestUrl = `${url}${sep}action=list${token ? '&token=' + encodeURIComponent(token) : ''}&_t=${Date.now()}`;
+                const response = await fetch(requestUrl, { redirect: 'follow' });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const json = await response.json();
+                if (!json.ok) {
+                    throw new Error(json.error || 'Gagal membaca sheet Cashflow.');
+                }
+
+                // Pertahankan catatan lokal yang belum tersinkron agar tidak hilang
+                const pendingLocal = cashflow.filter(c => c.pendingSync);
+
+                const remoteItems = (Array.isArray(json.rows) ? json.rows : []).map((row) => ({
+                    id: `sheet-${row.sheetRow}`,
+                    sheetRow: row.sheetRow,
+                    desc: String(row.desc || ''),
+                    amount: Number(row.amount) || 0,
+                    type: row.type === 'in' ? 'in' : 'out',
+                    date: String(row.date || ''),
+                    by: String(row.by || 'Anonim'),
+                    fromSheet: true,
+                    pendingSync: false
+                }));
+
+                // Urutkan terbaru di paling atas berdasarkan tanggal lalu nomor baris
+                remoteItems.sort((a, b) => {
+                    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+                    return (b.sheetRow || 0) - (a.sheetRow || 0);
+                });
+
+                cashflow = [...pendingLocal, ...remoteItems];
+                saveCashflowLocal();
+                localStorage.setItem(STORAGE_KEYS.sheetsLastSync, formatNowTimeGMT7());
+
+                sheetsSyncState = 'ok';
+                updateSheetsSyncUI();
+                renderCashflow();
+                if (!silent) showToast(`Berhasil sinkron ${remoteItems.length} data dari sheet Cashflow.`);
+                return true;
+            } catch (error) {
+                console.error('Gagal sync Cashflow:', error);
+                sheetsSyncState = 'error';
+                sheetsLastError = error.message || 'Gagal terhubung ke Google Sheets';
+                updateSheetsSyncUI();
+                if (!silent) showToast(`Gagal membaca Sheets: ${sheetsLastError}`);
+                return false;
+            }
+        };
+
+        // Upload catatan lokal (lama atau pending offline) ke sheet 'Cashflow'
+        window.uploadLocalCashflowToSheets = async () => {
+            const url = getSheetsUrl();
+            if (!isValidSheetsUrl(url)) {
+                showToast('Simpan URL Web App yang valid terlebih dahulu.');
+                return;
+            }
+            const localOnly = cashflow.filter(c => !c.fromSheet || c.pendingSync);
+            if (localOnly.length === 0) {
+                showToast('Tidak ada catatan lokal baru untuk diupload.');
+                return;
+            }
+
+            sheetsUploadBtn.disabled = true;
+            sheetsUploadBtn.innerText = 'Mengupload...';
+            try {
+                const payloadRecords = localOnly.map(c => ({
+                    by: c.by || currentUser || 'Anonim',
+                    date: c.date,
+                    type: c.type,
+                    desc: c.desc,
+                    amount: Number(c.amount) || 0
+                }));
+
+                const res = await postToSheets({ action: 'syncAll', records: payloadRecords });
+
+                // Tandai selesai agar tidak terduplikasi lalu tarik data resmi dari Sheets
+                cashflow = cashflow.map(c => ({ ...c, pendingSync: false }));
+                saveCashflowLocal();
+                await syncCashflowFromSheets({ silent: true });
+                showToast(`Sinkron selesai! ${res.added || 0} catatan baru ditambahkan ke Google Sheets.`);
+                closeSheetsModal();
+            } catch (error) {
+                console.error('Upload gagal:', error);
+                showToast(`Upload gagal: ${error.message}`);
+            } finally {
+                sheetsUploadBtn.disabled = false;
+                sheetsUploadBtn.innerText = 'Upload / Sinkronkan Data Lokal ke Sheet';
+            }
+        };
+
+        window.openSheetsModal = () => {
+            sheetsUrlInput.value = localStorage.getItem(STORAGE_KEYS.sheetsUrl) || '';
+            sheetsTokenInput.value = localStorage.getItem(STORAGE_KEYS.sheetsToken) || '';
+            sheetsDefaultNote.classList.toggle('hidden', !isValidSheetsUrl(DEFAULT_SHEETS_API_URL.trim()));
+            sheetsDisconnectBtn.classList.toggle('hidden', !localStorage.getItem(STORAGE_KEYS.sheetsUrl));
+
+            sheetsModal.classList.remove('hidden');
+            sheetsModal.classList.add('flex');
+            setTimeout(() => sheetsModal.classList.remove('opacity-0'), 10);
+        };
+
+        window.closeSheetsModal = () => {
+            sheetsModal.classList.add('opacity-0');
+            setTimeout(() => {
+                sheetsModal.classList.add('hidden');
+                sheetsModal.classList.remove('flex');
+            }, 300);
+        };
+
+        sheetsConfigForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rawUrl = sheetsUrlInput.value.trim();
+            const rawToken = sheetsTokenInput.value;
+
+            if (rawUrl && !isValidSheetsUrl(rawUrl)) {
+                showToast('Gunakan URL Web App Apps Script (https://script.google.com/macros/s/.../exec), bukan link Spreadsheet biasa.');
+                return;
+            }
+
+            if (rawUrl) localStorage.setItem(STORAGE_KEYS.sheetsUrl, rawUrl);
+            else localStorage.removeItem(STORAGE_KEYS.sheetsUrl);
+
+            if (rawToken) localStorage.setItem(STORAGE_KEYS.sheetsToken, rawToken);
+            else localStorage.removeItem(STORAGE_KEYS.sheetsToken);
+
+            const activeUrl = getSheetsUrl();
+            if (!activeUrl) {
+                sheetsSyncState = 'idle';
+                updateSheetsSyncUI();
+                showToast('Mode penyimpanan lokal diaktifkan.');
+                closeSheetsModal();
+                return;
+            }
+
+            const ok = await syncCashflowFromSheets({ silent: false });
+            if (ok) closeSheetsModal();
+        });
+
+        window.disconnectSheets = () => {
+            localStorage.removeItem(STORAGE_KEYS.sheetsUrl);
+            localStorage.removeItem(STORAGE_KEYS.sheetsToken);
+            localStorage.removeItem(STORAGE_KEYS.sheetsLastSync);
+            sheetsSyncState = 'idle';
+            sheetsLastError = '';
+            updateSheetsSyncUI();
+            showToast(DEFAULT_SHEETS_API_URL ? 'Kembali menggunakan URL default GitHub.' : 'Koneksi custom dihapus (kembali ke mode lokal).');
+            closeSheetsModal();
+        };
+
+        // --- Cashflow CRUD Actions ---
+        addCashflowForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isCashflowSubmitting) return;
+
+            const desc = cfDesc.value.trim();
+            const type = cfType.value === 'in' ? 'in' : 'out';
+            const amount = Number(cfAmount.value);
+            const date = cfDateInput.value || getGMT7DateString();
+            const by = currentUser || 'Anonim';
+
+            if (!desc) return showToast('Keterangan / Sumber wajib diisi.');
+            if (!isFinite(amount) || amount <= 0) return showToast('Nominal harus lebih dari 0.');
+
+            const newRecord = {
+                id: Date.now(),
+                desc,
+                amount,
+                type,
+                date,
+                by,
+                fromSheet: false,
+                pendingSync: false
+            };
+
+            const sheetsUrl = getSheetsUrl();
+            if (isValidSheetsUrl(sheetsUrl)) {
+                isCashflowSubmitting = true;
+                cfSubmitBtn.disabled = true;
+                cfSubmitBtn.innerText = 'Menyimpan ke Google Sheets...';
+                try {
+                    const res = await postToSheets({
+                        action: 'add',
+                        by,
+                        date,
+                        type,
+                        desc,
+                        amount
+                    });
+                    newRecord.sheetRow = res.sheetRow;
+                    newRecord.id = `sheet-${res.sheetRow}`;
+                    newRecord.fromSheet = true;
+                    cashflow.unshift(newRecord);
+                    saveCashflowLocal();
+                    localStorage.setItem(STORAGE_KEYS.sheetsLastSync, formatNowTimeGMT7());
+                    sheetsSyncState = 'ok';
+                    showToast('Tercatat ke Google Sheets (tab Cashflow)!');
+                } catch (err) {
+                    console.error('Gagal kirim ke Sheets, disimpan lokal sementara:', err);
+                    newRecord.pendingSync = true;
+                    cashflow.unshift(newRecord);
+                    saveCashflowLocal();
+                    sheetsSyncState = 'error';
+                    sheetsLastError = err.message || 'Gagal kirim ke Sheets';
+                    showToast('Koneksi gagal: catatan disimpan lokal sementara (klik Sheets > Upload nanti).');
+                } finally {
+                    isCashflowSubmitting = false;
+                    cfSubmitBtn.disabled = false;
+                    cfSubmitBtn.innerText = 'Catat Cashflow';
+                    updateSheetsSyncUI();
+                }
+            } else {
+                cashflow.unshift(newRecord);
+                saveCashflowLocal();
+                showToast('Catatan tersimpan secara lokal.');
+            }
+
+            cfDesc.value = '';
+            cfAmount.value = '';
+            renderCashflow();
+        });
+
+        window.deleteCashflow = async (encodedId) => {
+            const targetId = decodeURIComponent(encodedId);
+            const record = cashflow.find(c => String(c.id) === targetId);
+            if (!record) return;
+
+            const labelType = record.type === 'in' ? 'Pemasukan' : 'Pengeluaran';
+            const confirmed = await showConfirmDialog(
+                'Hapus Catatan Cashflow?',
+                `${labelType}: "${record.desc}" (${formatRp(record.amount)}) pada ${formatDueDate(record.date)}.`
+            );
+            if (!confirmed) return;
+
+            const sheetsUrl = getSheetsUrl();
+            if (record.fromSheet && !record.pendingSync && isValidSheetsUrl(sheetsUrl)) {
+                try {
+                    await postToSheets({
+                        action: 'delete',
+                        sheetRow: record.sheetRow,
+                        by: record.by,
+                        date: record.date,
+                        type: record.type,
+                        desc: record.desc,
+                        amount: record.amount
+                    });
+                    showToast('Catatan dihapus dari Google Sheets.');
+                    await syncCashflowFromSheets({ silent: true });
+                } catch (err) {
+                    console.error('Gagal hapus di Sheets:', err);
+                    showToast(`Gagal menghapus di Google Sheets: ${err.message}`);
+                }
+                return;
+            }
+
+            cashflow = cashflow.filter(c => String(c.id) !== targetId);
+            saveCashflowLocal();
+            renderCashflow();
+            updateSheetsSyncUI();
+            showToast('Catatan lokal dihapus.');
+        };
+
+        // Listener Rekap Rentang Tanggal
+        [cfRangeStart, cfRangeEnd, cfRangeFilterList].forEach(el => {
+            if (el) el.addEventListener('change', () => renderCashflow());
+        });
+
+        window.resetCashflowRange = () => {
+            if (cfRangeStart) cfRangeStart.value = '';
+            if (cfRangeEnd) cfRangeEnd.value = '';
+            renderCashflow();
+        };
+
+        const renderCashflow = () => {
+            const listEl = document.getElementById('cashflow-list');
+            if (!listEl) return;
+
+            updateSheetsSyncUI();
+
+            const todayStr = getGMT7DateString();
+            const [ty, tm, td] = todayStr.split('-').map(Number);
+            const todayDate = new Date(ty, tm - 1, td);
+
+            const rangeStart = cfRangeStart ? cfRangeStart.value : '';
+            const rangeEnd = cfRangeEnd ? cfRangeEnd.value : '';
+            const hasRange = Boolean(rangeStart || rangeEnd);
+            const isInvalidRange = Boolean(rangeStart && rangeEnd && rangeStart > rangeEnd);
+            const shouldFilterList = hasRange && !isInvalidRange && cfRangeFilterList && cfRangeFilterList.checked;
+
+            let sumWeek = 0, sumMonth = 0, sumYear = 0;
+            let rangeIn = 0, rangeOut = 0, rangeCount = 0;
+            const visibleItems = [];
+
+            cashflow.forEach(c => {
+                if (!c.date || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) return;
+                const [cy, cm, cd] = c.date.split('-').map(Number);
+                const cDate = new Date(cy, cm - 1, cd);
+                const isIncome = c.type === 'in';
+                const val = isIncome ? Number(c.amount) : -Number(c.amount);
+
+                const daysDiff = Math.round((todayDate - cDate) / (1000 * 60 * 60 * 24));
+                if (daysDiff >= 0 && daysDiff < 7) sumWeek += val;
+                if (cm === tm && cy === ty) sumMonth += val;
+                if (cy === ty) sumYear += val;
+
+                let inRange = true;
+                if (hasRange && !isInvalidRange) {
+                    if (rangeStart && c.date < rangeStart) inRange = false;
+                    if (rangeEnd && c.date > rangeEnd) inRange = false;
+                    if (inRange) {
+                        rangeCount++;
+                        if (isIncome) rangeIn += Number(c.amount);
+                        else rangeOut += Number(c.amount);
+                    }
+                }
+
+                if (!shouldFilterList || inRange) {
+                    visibleItems.push(c);
+                }
+            });
+
+            const html = visibleItems.map(c => {
+                const isIncome = c.type === 'in';
+                const encodedId = encodeURIComponent(String(c.id));
+                const accountingBadge = isIncome
+                    ? '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Debet</span>'
+                    : '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">Kredit</span>';
+                const pendingBadge = c.pendingSync
+                    ? '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Belum Sinkron</span>'
+                    : '';
+
+                return `
+                <div class="bg-white dark:bg-slate-700 p-3 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600 flex justify-between items-center gap-2 group">
+                    <div class="flex flex-col min-w-0 gap-0.5">
+                        <span class="font-bold text-slate-800 dark:text-white text-sm truncate">${escapeHtml(c.desc)}</span>
+                        <div class="flex items-center flex-wrap gap-1.5">
+                            <span class="text-[10px] text-slate-400 truncate">${escapeHtml(formatDueDate(c.date))} &bull; ${escapeHtml(c.by || 'Anonim')}</span>
+                            ${accountingBadge}
+                            ${pendingBadge}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <span class="font-bold ${isIncome ? 'text-emerald-500' : 'text-rose-500'} text-xs sm:text-sm">${isIncome ? '+' : '-'}${formatRp(c.amount)}</span>
+                        <button type="button" data-record-id="${escapeAttr(encodedId)}" onclick="deleteCashflow(this.dataset.recordId)" class="text-slate-300 hover:text-red-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1" aria-label="Hapus catatan cashflow">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const emptyText = shouldFilterList
+                ? 'Tidak ada transaksi pada rentang tanggal ini.'
+                : 'Belum ada catatan keuangan.';
+            listEl.innerHTML = visibleItems.length > 0 ? html : `<p class="text-center text-slate-400 text-sm py-4">${emptyText}</p>`;
+
+            // Perbarui kartu ringkasan tetap
+            [
+                { id: 'cf-week', value: sumWeek },
+                { id: 'cf-month', value: sumMonth },
+                { id: 'cf-year', value: sumYear }
+            ].forEach(({ id, value }) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const formatted = formatSignedRp(value);
+                el.innerText = formatted;
+                el.title = formatted;
+                el.className = `text-xs sm:text-sm font-bold mt-1 truncate ${value < 0 ? 'text-rose-500' : 'text-emerald-500'}`;
+            });
+
+            // Perbarui Rekap Rentang Tanggal
+            const resetBtn = document.getElementById('cf-range-reset');
+            const warningEl = document.getElementById('cf-range-warning');
+            const summaryEl = document.getElementById('cf-range-summary');
+
+            if (resetBtn) resetBtn.classList.toggle('hidden', !hasRange);
+            if (warningEl) warningEl.classList.toggle('hidden', !isInvalidRange);
+
+            if (summaryEl) {
+                const showSummary = hasRange && !isInvalidRange;
+                summaryEl.classList.toggle('hidden', !showSummary);
+                summaryEl.classList.toggle('flex', showSummary);
+
+                if (showSummary) {
+                    const rangeNet = rangeIn - rangeOut;
+                    let labelText = '';
+                    if (rangeStart && rangeEnd) labelText = `${formatDueDate(rangeStart)} – ${formatDueDate(rangeEnd)}`;
+                    else if (rangeStart) labelText = `Sejak ${formatDueDate(rangeStart)}`;
+                    else labelText = `Sampai ${formatDueDate(rangeEnd)}`;
+
+                    const inFormatted = `+${formatRp(rangeIn)}`;
+                    const outFormatted = rangeOut > 0 ? `-${formatRp(rangeOut)}` : formatRp(0);
+                    const netFormatted = formatSignedRp(rangeNet);
+
+                    document.getElementById('cf-range-label').innerText = labelText;
+                    document.getElementById('cf-range-count').innerText = `${rangeCount} transaksi`;
+
+                    const inEl = document.getElementById('cf-range-in');
+                    const outEl = document.getElementById('cf-range-out');
+                    const netEl = document.getElementById('cf-range-net');
+
+                    inEl.innerText = inFormatted;
+                    inEl.title = inFormatted;
+                    outEl.innerText = outFormatted;
+                    outEl.title = outFormatted;
+                    netEl.innerText = netFormatted;
+                    netEl.title = netFormatted;
+
+                    const netColor = rangeNet < 0
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : rangeNet > 0
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-700 dark:text-white';
+                    netEl.className = `text-[11px] sm:text-xs font-bold mt-0.5 truncate ${netColor}`;
+                }
+            }
+        };
+
+        // --- Ibadah Actions ---
+        window.toggleIbadah = (prayer) => {
+            if (!currentUser) return showToast('Silakan masuk dengan nama Anda terlebih dahulu.');
+            const todayStr = getGMT7DateString();
+
+            if (!ibadah[todayStr]) {
+                ibadah[todayStr] = { subuh: [], dzuhur: [], ashar: [], maghrib: [], isya: [] };
+            }
+
+            const usersChecked = ibadah[todayStr][prayer];
+            const userIndex = usersChecked.indexOf(currentUser);
+            if (userIndex > -1) usersChecked.splice(userIndex, 1);
+            else usersChecked.push(currentUser);
+
+            localStorage.setItem(STORAGE_KEYS.ibadah, JSON.stringify(ibadah));
+            renderIbadah();
+        };
+
+        const renderIbadah = () => {
+            const listEl = document.getElementById('ibadah-list');
+            if (!listEl) return;
+            const todayStr = getGMT7DateString();
+
+            const dateOptions = { timeZone: 'Asia/Jakarta', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('ibadah-date-display').innerText = new Date().toLocaleDateString('id-ID', dateOptions);
+
+            const record = ibadah[todayStr] || { subuh: [], dzuhur: [], ashar: [], maghrib: [], isya: [] };
+            const prayers = [
+                { id: 'subuh', name: 'Shalat Subuh', icon: '🌅' },
+                { id: 'dzuhur', name: 'Shalat Dzuhur', icon: '☀️' },
+                { id: 'ashar', name: 'Shalat Ashar', icon: '⛅' },
+                { id: 'maghrib', name: 'Shalat Maghrib', icon: '🌇' },
+                { id: 'isya', name: 'Shalat Isya', icon: '🌌' }
+            ];
+
+            listEl.innerHTML = prayers.map(p => {
+                const users = record[p.id] || [];
+                const isCheckedByMe = users.includes(currentUser);
+
+                return `
+                <div class="bg-white dark:bg-slate-700 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-600 flex flex-col gap-2 transition-all">
+                    <div class="flex justify-between items-center cursor-pointer" onclick="toggleIbadah('${p.id}')">
+                        <div class="flex items-center gap-3">
+                            <div class="text-2xl">${p.icon}</div>
+                            <h3 class="font-bold text-slate-800 dark:text-white">${p.name}</h3>
+                        </div>
+                        <button type="button" aria-label="Ceklis ${p.name}" class="w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${isCheckedByMe ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/30' : 'border-slate-300 dark:border-slate-500 text-transparent hover:border-indigo-400'}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                        </button>
+                    </div>
+                    ${users.length > 0 ? `
+                        <div class="mt-2 flex flex-wrap gap-1.5 px-1 border-t border-slate-100 dark:border-slate-600 pt-2">
+                            <span class="text-[10px] text-slate-400 mt-0.5">Selesai oleh:</span>
+                            ${users.map(u => `<span class="text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-md">${escapeHtml(u)}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>`;
+            }).join('');
+        };
+
+        // --- Task Form Events ---
+        taskInput.addEventListener('input', (e) => {
+            submitBtn.disabled = !e.target.value.trim();
+        });
+
+        addForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = taskInput.value.trim();
+            if (!text) return;
+
+            const newTask = {
+                id: Date.now(),
+                text,
+                completed: false,
+                dueDate: dateInput.value || null,
+                assignee: assigneeInput.value || null,
+                recurrence: recurrenceInput.value || 'none',
+                createdBy: currentUser
+            };
+
+            tasks.unshift(newTask);
+            taskInput.value = '';
+            assigneeInput.value = '';
+            dateInput.value = '';
+            recurrenceInput.value = 'none';
+            submitBtn.disabled = true;
+
+            saveTasks();
+        });
+
+        // --- Render Engine Utama ---
+        const render = () => {
+            if (currentUser) {
+                userProfileBtn.classList.remove('hidden');
+                userProfileBtn.classList.add('flex');
+                currentUsernameDisplay.innerText = currentUser;
+            } else {
+                userProfileBtn.classList.add('hidden');
+                userProfileBtn.classList.remove('flex');
+            }
+
+            // Populate dropdown Assignee hanya dari akun terdaftar
+            const currentAddAssignee = assigneeInput.value;
+            assigneeInput.innerHTML = `<option value="">Assignee (Opsional)</option>` +
+                registeredUsers.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join('');
+            if (registeredUsers.includes(currentAddAssignee)) assigneeInput.value = currentAddAssignee;
+
+            const currentEditAssignee = editAssigneeInput.value;
+            editAssigneeInput.innerHTML = `<option value="">Unassigned</option>` +
+                registeredUsers.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join('');
+            if (registeredUsers.includes(currentEditAssignee)) editAssigneeInput.value = currentEditAssignee;
+
+            const now = new Date();
+            const activeCount = tasks.filter(t => !t.completed).length;
+            const completedCount = tasks.length - activeCount;
+            const overdueCount = tasks.filter(t => !t.completed && t.dueDate && new Date(t.dueDate) < now).length;
+
+            // Progress Bar
+            const progressPercentage = tasks.length === 0 ? 0 : Math.round((completedCount / tasks.length) * 100);
+            document.getElementById('progress-bar-fill').style.width = `${progressPercentage}%`;
+            document.getElementById('progress-text').innerText = `${progressPercentage}%`;
+
+            // Analytics
+            document.getElementById('header-remaining').innerText = `${activeCount} ${activeCount === 1 ? 'task' : 'tasks'} remaining`;
+            document.getElementById('stat-total').innerText = tasks.length;
+            document.getElementById('stat-done').innerText = completedCount;
+            document.getElementById('stat-pending').innerText = activeCount;
+            document.getElementById('stat-overdue').innerText = overdueCount;
+
+            const overdueCard = document.getElementById('stat-overdue-card');
+            const overdueStat = document.getElementById('stat-overdue');
+            const overdueLabel = document.getElementById('stat-overdue-label');
+            if (overdueCount > 0) {
+                overdueCard.className = 'rounded-lg p-2 sm:p-3 backdrop-blur-sm border transition-colors bg-rose-500/20 border-rose-400/30';
+                overdueStat.className = 'text-xl sm:text-2xl font-bold text-rose-200';
+                overdueLabel.className = 'text-[10px] sm:text-xs uppercase tracking-wider mt-1 text-rose-200';
+            } else {
+                overdueCard.className = 'rounded-lg p-2 sm:p-3 backdrop-blur-sm border transition-colors bg-white/10 border-white/20';
+                overdueStat.className = 'text-xl sm:text-2xl font-bold text-white';
+                overdueLabel.className = 'text-[10px] sm:text-xs uppercase tracking-wider mt-1 text-indigo-100';
+            }
+
+            filtersContainer.style.display = tasks.length > 0 ? 'block' : 'none';
+            const clearCompletedBtn = document.getElementById('clear-completed-btn');
+            if (clearCompletedBtn) clearCompletedBtn.classList.toggle('hidden', completedCount === 0);
+
+            // Assignee Filter Pills
+            const uniqueAssignees = Array.from(new Set(tasks.map(t => t.assignee).filter(Boolean)));
+            if (uniqueAssignees.length > 0) {
+                assigneeFiltersContainer.classList.remove('hidden');
+                assigneeFiltersContainer.classList.add('flex');
+                assigneeFiltersContainer.innerHTML = `
+                    <span class="text-slate-400 font-medium shrink-0">Assignee:</span>
+                    <button type="button" onclick="setAssigneeFilter('')" class="px-3 py-1 rounded-full whitespace-nowrap transition-all ${currentAssigneeFilter === '' ? 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}">Everyone</button>
+                    ${uniqueAssignees.map(name => `
+                        <button type="button" data-assignee="${escapeAttr(name)}" onclick="setAssigneeFilter(this.dataset.assignee)" class="px-3 py-1 rounded-full whitespace-nowrap transition-all ${currentAssigneeFilter === name ? 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}">${escapeHtml(name)}</button>
+                    `).join('')}
+                `;
+            } else {
+                assigneeFiltersContainer.classList.add('hidden');
+                assigneeFiltersContainer.classList.remove('flex');
+            }
+
+            ['all', 'active', 'completed'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (!btn) return;
+                btn.className = currentFilter === f
+                    ? 'transition-colors text-indigo-600 dark:text-indigo-400 font-semibold'
+                    : 'transition-colors hover:text-indigo-600 dark:hover:text-indigo-400 text-slate-500 dark:text-slate-400';
+            });
+
+            // Otorisasi Target (Admin Fiky / Tata)
+            const targetReadonlyBanner = document.getElementById('target-readonly-banner');
+            if (createTargetBtn) createTargetBtn.style.display = isTargetAdmin() ? 'flex' : 'none';
+            if (targetReadonlyBanner) targetReadonlyBanner.classList.toggle('hidden', isTargetAdmin());
+
+            // Filter & Auto-Sort (aktif selalu di atas, selesai di bawah)
+            const filteredTasks = tasks.filter(task => {
+                let statusMatch = true;
+                if (currentFilter === 'active') statusMatch = !task.completed;
+                if (currentFilter === 'completed') statusMatch = task.completed;
+
+                let assigneeMatch = true;
+                if (currentAssigneeFilter !== '') assigneeMatch = task.assignee === currentAssigneeFilter;
+
+                return statusMatch && assigneeMatch;
+            });
+
+            filteredTasks.sort((a, b) => (a.completed === b.completed ? 0 : a.completed ? 1 : -1));
+
+            if (filteredTasks.length === 0) {
+                taskListEl.innerHTML = `
+                    <li class="p-8 text-center text-slate-400 dark:text-slate-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-4 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                        <p>Tidak ada tugas ditemukan.</p>
+                    </li>`;
+            } else {
+                taskListEl.innerHTML = filteredTasks.map(task => {
+                    const isOverdue = !task.completed && task.dueDate && new Date(task.dueDate) < now;
+                    return `
+                    <li class="group flex items-center gap-3 p-4 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                        <button
+                            type="button"
+                            onclick="toggleTaskCompletion(${task.id})"
+                            class="flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+                                task.completed
+                                    ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
+                                    : 'border-slate-300 dark:border-slate-600 text-transparent hover:border-indigo-400 dark:hover:border-indigo-400'
+                            }"
+                            aria-label="Toggle completion"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+
+                        <div class="flex-1 flex flex-col min-w-0">
+                            <span class="break-words transition-all duration-200 ${task.completed ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200'}">
+                                ${escapeHtml(task.text)}
+                            </span>
+
+                            <div class="flex items-center gap-3 mt-1 flex-wrap">
+                                ${task.dueDate ? `
+                                <span class="text-[11px] flex items-center gap-1 ${isOverdue ? 'text-red-500 dark:text-red-400 font-semibold' : 'text-slate-400 dark:text-slate-500 font-medium'}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                                    </svg>
+                                    ${escapeHtml(formatDueDate(task.dueDate))}
+                                </span>` : ''}
+
+                                ${task.recurrence && task.recurrence !== 'none' ? `
+                                <span class="text-[11px] flex items-center gap-1 text-indigo-500 dark:text-indigo-400 font-medium bg-indigo-50 dark:bg-indigo-900/40 px-2 py-0.5 rounded-md">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                                    </svg>
+                                    ${escapeHtml(task.recurrence.charAt(0).toUpperCase() + task.recurrence.slice(1))}
+                                </span>` : ''}
+
+                                ${task.assignee ? `
+                                <span class="text-[11px] flex items-center gap-1 text-slate-500 dark:text-slate-400 font-medium bg-slate-200/50 dark:bg-slate-700/50 px-2 py-0.5 rounded-md">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M10 8a3 3 0 100-6 3 3 0 000 6zM3.465 14.493a1.23 1.23 0 00.41 1.412A9.957 9.957 0 0010 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 00-13.074.003z" />
+                                    </svg>
+                                    ${escapeHtml(task.assignee)}
+                                </span>` : ''}
+                            </div>
+
+                            ${task.createdBy ? `
+                            <div class="mt-1.5 text-[10px] text-slate-400 dark:text-slate-500 transition-all">
+                                Created by <span class="font-medium">${escapeHtml(task.createdBy)}</span>
+                                ${task.completedBy ? ` &bull; Completed by <span class="font-medium text-emerald-600 dark:text-emerald-400">${escapeHtml(task.completedBy)}</span>` : ''}
+                            </div>` : ''}
+                        </div>
+
+                        <div class="flex items-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity gap-1">
+                            <button
+                                type="button"
+                                onclick="openEditModal(${task.id})"
+                                class="flex-shrink-0 text-slate-300 dark:text-slate-500 hover:text-indigo-500 dark:hover:text-indigo-400 transition-all p-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
+                                aria-label="Edit task"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="deleteTask(${task.id})"
+                                class="flex-shrink-0 text-slate-300 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-all p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
+                                aria-label="Delete task"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </li>`;
+                }).join('');
+            }
+
+            renderTargetsList();
+        };
+
+        // --- Inisialisasi Awal ---
+        if (!cfDateInput.value) cfDateInput.value = getGMT7DateString();
+        render();
+        updateSheetsSyncUI();
+
+        if (isValidSheetsUrl(getSheetsUrl())) {
+            syncCashflowFromSheets({ silent: true });
+        }
+
+        if (!currentUser) {
+            showAuthModal();
+        }
+    </script>
+</body>
+</html>
