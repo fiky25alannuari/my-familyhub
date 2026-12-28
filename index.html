@@ -139,6 +139,31 @@
             <button type="button" onclick="switchMainTab('targets')" id="tab-btn-targets" class="py-3 px-1 text-center text-xs sm:text-sm font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-indigo-500 dark:hover:text-indigo-400 transition-all truncate">🎯 Targets</button>
         </div>
 
+        <!-- Global Real-Time Sync Bar (Seluruh Fitur) -->
+        <div id="global-sync-bar" class="px-4 py-2 bg-slate-50/90 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 transition-colors">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="cf-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                <div class="flex flex-col min-w-0">
+                    <span id="cf-sync-status" class="text-[11px] font-bold text-slate-700 dark:text-slate-100 truncate">Penyimpanan Lokal</span>
+                    <span id="cf-sync-sub" class="text-[10px] text-slate-400 dark:text-slate-300 truncate">Belum terhubung ke Google Sheets</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="cf-refresh-btn" onclick="syncAllFromSheets({ silent: false, force: true })" class="hidden p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/40 dark:hover:text-indigo-300 transition-colors" title="Tarik data terbaru dari Google Sheets" aria-label="Sinkronkan ulang semua data">
+                    <svg id="cf-refresh-icon" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+                <button type="button" onclick="openSheetsModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-[11px] font-semibold transition-colors flex items-center gap-1" title="Pengaturan Sinkronisasi Google Sheets">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Sheets</span>
+                </button>
+            </div>
+        </div>
+
         <!-- ======================= TASKS VIEW ======================= -->
         <div id="tasks-view" class="block">
             <!-- Form Tambah Tugas -->
@@ -223,31 +248,6 @@
 
         <!-- ======================= CASHFLOW VIEW ======================= -->
         <div id="cashflow-view" class="hidden flex-col gap-4 p-4 bg-slate-50/50 dark:bg-slate-800/20 min-h-[50vh] transition-colors max-h-[68vh] overflow-y-auto">
-
-            <!-- Status Sinkronisasi Google Spreadsheet (Khusus Cashflow) -->
-            <div class="bg-white dark:bg-slate-700 px-3.5 py-2.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-600 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span id="cf-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
-                    <div class="flex flex-col min-w-0">
-                        <span id="cf-sync-status" class="text-xs font-bold text-slate-700 dark:text-slate-100 truncate">Penyimpanan Lokal</span>
-                        <span id="cf-sync-sub" class="text-[10px] text-slate-400 dark:text-slate-300 truncate">Belum terhubung ke Google Sheets</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="cf-refresh-btn" onclick="syncCashflowFromSheets({ silent: false })" class="hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/40 dark:hover:text-indigo-300 transition-colors" title="Tarik data terbaru dari Sheet Cashflow" aria-label="Sinkronkan ulang Cashflow">
-                        <svg id="cf-refresh-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                    </button>
-                    <button type="button" onclick="openSheetsModal()" class="px-2.5 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-[11px] font-semibold transition-colors flex items-center gap-1" title="Pengaturan Google Spreadsheet">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span>Sheets</span>
-                    </button>
-                </div>
-            </div>
 
             <!-- Ringkasan Tetap (7 Hari, Bulan Ini, Tahun Ini) -->
             <div class="grid grid-cols-3 gap-2 text-center">
@@ -427,6 +427,7 @@
                     <div>
                         <label for="target-reward-image" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Reward Image (Optional)</label>
                         <input type="file" id="target-reward-image" accept="image/*" class="w-full px-2 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-900/50 dark:file:text-indigo-300" />
+                        <p class="text-[10px] text-slate-400 mt-1">Otomatis dikompres agar sinkron ke Google Sheets.</p>
                     </div>
                 </div>
                 <div class="flex justify-end gap-3 mt-4">
@@ -437,22 +438,31 @@
         </div>
     </div>
 
-    <!-- Pengaturan Google Spreadsheet Modal (Khusus Cashflow) -->
+    <!-- Pengaturan Google Spreadsheet Modal (Semua Fitur Family Hub) -->
     <div id="sheets-modal" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-900/70 backdrop-blur-sm hidden justify-center items-center z-50 transition-opacity duration-300 opacity-0 px-4">
         <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-100 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4">
                 <div>
                     <h2 class="text-lg font-bold text-slate-800 dark:text-white">Koneksi Google Sheets</h2>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Hanya untuk membaca &amp; menyimpan tab <strong>Cashflow</strong></p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Sinkronisasi real-time untuk <strong>Tasks, Cashflow, Ibadah, Targets &amp; Users</strong></p>
                 </div>
                 <button type="button" onclick="closeSheetsModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" aria-label="Tutup pengaturan Sheets">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
 
-            <div class="mb-4 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40 text-[11px] text-emerald-800 dark:text-emerald-200 leading-relaxed">
-                <p class="font-bold mb-1">Header baris 1 sheet <code>Cashflow</code>:</p>
-                <p class="break-words font-mono text-[10px]">Penulis | Tanggal | Pemasukan / Pengeluaran | Keterangan / Sumber | Debet | Kredit | Nominal</p>
+            <div id="sheets-upgrade-note" class="hidden mb-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/60 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+                <p class="font-bold mb-1">⚠️ Code.gs perlu diperbarui di Apps Script</p>
+                <p>Backend saat ini baru mendukung tab <strong>Cashflow</strong>. Salin file <code>Code.gs</code> terbaru dari repo GitHub ke <em>Extensions &gt; Apps Script</em>, lalu pilih <em>Deploy &gt; Manage deployments &gt; Edit &gt; New version</em>.</p>
+            </div>
+
+            <div class="mb-4 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40 text-[10px] text-emerald-800 dark:text-emerald-200 leading-relaxed space-y-1">
+                <p class="font-bold text-[11px] mb-1">Struktur 5 tab di Google Spreadsheet:</p>
+                <p><strong>Cashflow:</strong> <span class="font-mono">Penulis | Tanggal | Pemasukan / Pengeluaran | Keterangan / Sumber | Debet | Kredit | Nominal</span></p>
+                <p><strong>Tasks:</strong> <span class="font-mono">ID | Tugas | Status | Batas Waktu | Ditugaskan | Pengulangan | Dibuat Oleh | Diselesaikan Oleh | Diperbarui</span></p>
+                <p><strong>Ibadah:</strong> <span class="font-mono">Tanggal | Anggota | Subuh | Dzuhur | Ashar | Maghrib | Isya | Diperbarui</span></p>
+                <p><strong>Targets:</strong> <span class="font-mono">ID | Nama Target | Target Bintang | Bintang Saat Ini | Hadiah | Gambar Hadiah | Dibuat Oleh | Diperbarui</span></p>
+                <p><strong>Users:</strong> <span class="font-mono">Nama | Peran | Terakhir Aktif</span></p>
             </div>
 
             <p id="sheets-default-note" class="hidden mb-3 p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-200 text-[11px]">
@@ -474,8 +484,8 @@
             </form>
 
             <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-2">
-                <button type="button" id="sheets-upload-btn" onclick="uploadLocalCashflowToSheets()" class="w-full py-2.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
-                    Upload / Sinkronkan Data Lokal ke Sheet
+                <button type="button" id="sheets-upload-btn" onclick="uploadAllLocalToSheets()" class="w-full py-2.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
+                    Upload / Sinkronkan Semua Data Lokal ke Sheet
                 </button>
                 <button type="button" id="sheets-disconnect-btn" onclick="disconnectSheets()" class="w-full py-2 text-xs font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-xl transition-colors">
                     Hapus Koneksi Custom di Browser Ini
@@ -545,10 +555,19 @@
             targets: 'targets',
             cashflow: 'cashflow',
             ibadah: 'ibadah',
+            ibadahPending: 'familyHubIbadahPending',
+            pendingTaskDeletes: 'familyHubPendingTaskDeletes',
+            pendingTargetDeletes: 'familyHubPendingTargetDeletes',
             sheetsUrl: 'familyHubSheetsUrl',
             sheetsToken: 'familyHubSheetsToken',
-            sheetsLastSync: 'familyHubSheetsLastSync'
+            sheetsLastSync: 'familyHubSheetsLastSync',
+            sheetsVersion: 'familyHubSheetsVersion',
+            migratedV2: 'familyHubMigratedV2'
         };
+
+        const POLL_INTERVAL_MS = 10000;
+        const FORCE_FULL_SYNC_EVERY_MS = 60000;
+        const PRAYERS_LIST = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
 
         // --- Helper Keamanan HTML & Atribut ---
         const escapeHtml = (value) => String(value === null || value === undefined ? '' : value)
@@ -559,6 +578,31 @@
             .replace(/'/g, '&#39;');
 
         const escapeAttr = (value) => escapeHtml(value);
+
+        const makeId = (prefix = 'id') => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+        const hasUserCI = (list, name) => {
+            const target = String(name || '').trim().toLowerCase();
+            if (!target || !Array.isArray(list)) return false;
+            return list.some(u => String(u || '').trim().toLowerCase() === target);
+        };
+
+        const mergeUniqueUsers = (...lists) => {
+            const seen = new Set();
+            const merged = [];
+            lists.forEach(list => {
+                (Array.isArray(list) ? list : []).forEach(u => {
+                    const clean = String(u || '').trim();
+                    if (!clean) return;
+                    const key = clean.toLowerCase();
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        merged.push(clean);
+                    }
+                });
+            });
+            return merged;
+        };
 
         // --- Helper Konfigurasi Sheets Aktif ---
         const getSheetsUrl = () => {
@@ -613,22 +657,44 @@
         let targetBase64Image = null;
         let cashflow = [];
         let ibadah = {};
+        let ibadahPending = {}; // { "YYYY-MM-DD|userLower|prayer": { date, user, prayer, checked } }
+        let pendingTaskDeletes = []; // string[]
+        let pendingTargetDeletes = []; // string[]
 
-        // State sinkronisasi Sheets
-        let sheetsSyncState = 'idle'; // 'idle' | 'syncing' | 'ok' | 'error'
+        // State sinkronisasi Sheets real-time
+        let sheetsSyncState = 'idle'; // 'idle' | 'syncing' | 'ok' | 'partial' | 'error'
         let sheetsLastError = '';
+        let sheetsSupportsAll = null; // null (belum dicek) | true | false (Code.gs lama hanya Cashflow)
+        let sheetsServerVersion = localStorage.getItem(STORAGE_KEYS.sheetsVersion) || null;
+        let sheetsLastFullSyncMs = 0;
+        let sheetsLastCheckMs = 0;
+        let syncGeneration = 0;
+        let inFlightMutations = 0;
+        let isSyncInFlight = false;
         let isCashflowSubmitting = false;
+        let syncPollTimer = null;
+        const targetStarTimers = new Map();
 
         // Muat data dari LocalStorage
         try {
             const savedTasks = localStorage.getItem(STORAGE_KEYS.tasks);
-            if (savedTasks) tasks = JSON.parse(savedTasks);
+            if (savedTasks) {
+                const parsed = JSON.parse(savedTasks);
+                if (Array.isArray(parsed)) {
+                    tasks = parsed.map(t => ({ ...t, id: String(t.id) }));
+                }
+            }
 
             const savedUsers = localStorage.getItem(STORAGE_KEYS.users);
-            if (savedUsers) registeredUsers = JSON.parse(savedUsers);
+            if (savedUsers) registeredUsers = mergeUniqueUsers(JSON.parse(savedUsers));
 
             const savedTargets = localStorage.getItem(STORAGE_KEYS.targets);
-            if (savedTargets) targets = JSON.parse(savedTargets);
+            if (savedTargets) {
+                const parsed = JSON.parse(savedTargets);
+                if (Array.isArray(parsed)) {
+                    targets = parsed.map(t => ({ ...t, id: String(t.id) }));
+                }
+            }
 
             const savedCashflow = localStorage.getItem(STORAGE_KEYS.cashflow);
             if (savedCashflow) cashflow = JSON.parse(savedCashflow);
@@ -636,15 +702,24 @@
             const savedIbadah = localStorage.getItem(STORAGE_KEYS.ibadah);
             if (savedIbadah) ibadah = JSON.parse(savedIbadah);
 
+            const savedIbadahPending = localStorage.getItem(STORAGE_KEYS.ibadahPending);
+            if (savedIbadahPending) ibadahPending = JSON.parse(savedIbadahPending) || {};
+
+            const savedTaskDeletes = localStorage.getItem(STORAGE_KEYS.pendingTaskDeletes);
+            if (savedTaskDeletes) pendingTaskDeletes = JSON.parse(savedTaskDeletes) || [];
+
+            const savedTargetDeletes = localStorage.getItem(STORAGE_KEYS.pendingTargetDeletes);
+            if (savedTargetDeletes) pendingTargetDeletes = JSON.parse(savedTargetDeletes) || [];
+
             currentUser = localStorage.getItem(STORAGE_KEYS.currentUser) || null;
         } catch (error) {
             console.error('Gagal memuat data dari localStorage:', error);
         }
 
-        // Data awal bila tasks kosong
-        if (!Array.isArray(tasks) || tasks.length === 0) {
+        // Data contoh hanya saat tidak terhubung ke Google Sheets sama sekali
+        if (!isValidSheetsUrl(getSheetsUrl()) && (!Array.isArray(tasks) || tasks.length === 0)) {
             tasks = [
-                { id: 1, text: 'Selamat datang di Family Hub!', completed: false, dueDate: '2026-12-31T10:00', assignee: '', recurrence: 'none', createdBy: 'System' }
+                { id: '1', text: 'Selamat datang di Family Hub!', completed: false, dueDate: '2026-12-31T10:00', assignee: '', recurrence: 'none', createdBy: 'System', fromSheet: false, pendingSync: false }
             ];
         }
 
@@ -713,6 +788,7 @@
         const sheetsUrlInput = document.getElementById('sheets-url-input');
         const sheetsTokenInput = document.getElementById('sheets-token-input');
         const sheetsDefaultNote = document.getElementById('sheets-default-note');
+        const sheetsUpgradeNote = document.getElementById('sheets-upgrade-note');
         const sheetsUploadBtn = document.getElementById('sheets-upload-btn');
         const sheetsDisconnectBtn = document.getElementById('sheets-disconnect-btn');
 
@@ -814,14 +890,76 @@
             return d.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         };
 
-        const saveTasks = () => {
+        const saveTasksLocal = () => {
             localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+        };
+
+        const saveTasks = () => {
+            saveTasksLocal();
             render();
         };
 
         const saveCashflowLocal = () => {
             localStorage.setItem(STORAGE_KEYS.cashflow, JSON.stringify(cashflow));
         };
+
+        const saveTargetsLocal = () => {
+            try {
+                localStorage.setItem(STORAGE_KEYS.targets, JSON.stringify(targets));
+            } catch (e) {
+                console.warn('Batas penyimpanan lokal tercapai:', e);
+                showToast('Penyimpanan lokal penuh! Coba pakai gambar hadiah yang lebih kecil.');
+            }
+        };
+
+        const saveIbadahLocal = () => {
+            localStorage.setItem(STORAGE_KEYS.ibadah, JSON.stringify(ibadah));
+        };
+
+        const saveUsersLocal = () => {
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(registeredUsers));
+        };
+
+        const savePendingQueues = () => {
+            localStorage.setItem(STORAGE_KEYS.ibadahPending, JSON.stringify(ibadahPending));
+            localStorage.setItem(STORAGE_KEYS.pendingTaskDeletes, JSON.stringify(pendingTaskDeletes));
+            localStorage.setItem(STORAGE_KEYS.pendingTargetDeletes, JSON.stringify(pendingTargetDeletes));
+        };
+
+        // Helper kompresi gambar hadiah agar muat di sel Google Sheets (< 50.000 karakter)
+        const compressImageToDataUrl = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
+                img.onload = () => {
+                    const attempt = (maxDim, quality) => {
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            const scale = Math.min(maxDim / width, maxDim / height);
+                            width = Math.max(1, Math.round(width * scale));
+                            height = Math.max(1, Math.round(height * scale));
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, width, height);
+                        return canvas.toDataURL('image/jpeg', quality);
+                    };
+
+                    let dataUrl = attempt(220, 0.72);
+                    if (dataUrl.length > 44000) dataUrl = attempt(160, 0.58);
+                    if (dataUrl.length > 46000) dataUrl = attempt(120, 0.45);
+                    resolve(dataUrl);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
 
         // --- Auth Functions ---
         window.login = (username) => {
@@ -831,9 +969,9 @@
             currentUser = name;
             localStorage.setItem(STORAGE_KEYS.currentUser, currentUser);
 
-            if (!registeredUsers.includes(currentUser)) {
+            if (!hasUserCI(registeredUsers, currentUser)) {
                 registeredUsers.push(currentUser);
-                localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(registeredUsers));
+                saveUsersLocal();
             }
 
             authModal.classList.add('opacity-0');
@@ -845,6 +983,10 @@
             render();
             renderCashflow();
             renderIbadah();
+
+            if (canUseFullSync()) {
+                syncUserToSheets(currentUser);
+            }
         };
 
         window.logout = () => {
@@ -878,27 +1020,51 @@
 
         // --- Task Actions ---
         window.toggleTaskCompletion = (id) => {
-            const taskIndex = tasks.findIndex(t => t.id === id);
+            const targetId = String(id);
+            const taskIndex = tasks.findIndex(t => String(t.id) === targetId);
             if (taskIndex === -1) return;
 
             const task = tasks[taskIndex];
             const wasCompleted = task.completed;
             const newCompletedState = !task.completed;
-
-            tasks[taskIndex] = {
+            const updatedTask = {
                 ...task,
+                id: targetId,
                 completed: newCompletedState,
-                completedBy: newCompletedState ? currentUser : null
+                completedBy: newCompletedState ? (currentUser || 'Anonim') : null,
+                pendingSync: canUseFullSync()
             };
 
-            if (!wasCompleted && tasks[taskIndex].completed && task.recurrence && task.recurrence !== 'none') {
-                generateNextRecurringTask(task);
+            tasks[taskIndex] = updatedTask;
+
+            let nextTask = null;
+            if (!wasCompleted && updatedTask.completed && task.recurrence && task.recurrence !== 'none') {
+                nextTask = createNextRecurringTask(task);
+                nextTask.pendingSync = canUseFullSync();
+                tasks.unshift(nextTask);
             }
 
+            syncGeneration++;
             saveTasks();
+
+            if (canUseFullSync()) {
+                mutateSheets(
+                    { action: 'task.update', task: stripSyncMeta(updatedTask), nextTask: nextTask ? stripSyncMeta(nextTask) : null },
+                    {
+                        onSuccess: () => {
+                            markTaskSynced(targetId);
+                            if (nextTask) markTaskSynced(nextTask.id);
+                            render();
+                        },
+                        onError: (err) => {
+                            showToast(`Gagal sinkron tugas (${err.message}). Disimpan lokal sementara.`);
+                        }
+                    }
+                );
+            }
         };
 
-        const generateNextRecurringTask = (task) => {
+        const createNextRecurringTask = (task) => {
             let nextDate = new Date();
             let hasTime = false;
 
@@ -954,34 +1120,94 @@
                 nextDateString = `${y}-${m}-${d}`;
             }
 
-            const newTask = {
+            return {
                 ...task,
-                id: Date.now() + Math.floor(Math.random() * 1000),
+                id: makeId('task'),
                 completed: false,
                 dueDate: nextDateString,
                 completedBy: null,
-                createdBy: 'System (Auto)'
+                createdBy: 'System (Auto)',
+                fromSheet: false,
+                pendingSync: false
             };
-
-            tasks.unshift(newTask);
         };
 
         window.deleteTask = (id) => {
-            tasks = tasks.filter(task => task.id !== id);
+            const targetId = String(id);
+            const existing = tasks.find(t => String(t.id) === targetId);
+            if (!existing) return;
+
+            tasks = tasks.filter(task => String(task.id) !== targetId);
+            syncGeneration++;
             saveTasks();
+
+            if (canUseFullSync() && existing.fromSheet) {
+                mutateSheets(
+                    { action: 'task.delete', id: targetId },
+                    {
+                        onSuccess: () => {
+                            pendingTaskDeletes = pendingTaskDeletes.filter(x => x !== targetId);
+                            savePendingQueues();
+                        },
+                        onError: (err) => {
+                            if (!pendingTaskDeletes.includes(targetId)) {
+                                pendingTaskDeletes.push(targetId);
+                                savePendingQueues();
+                            }
+                            showToast(`Gagal hapus di Sheets (${err.message}). Akan dicoba lagi saat online.`);
+                        }
+                    }
+                );
+            }
         };
 
-        window.clearCompleted = () => {
+        window.clearCompleted = async () => {
+            const completedTasks = tasks.filter(task => task.completed);
+            if (completedTasks.length === 0) return;
+
+            const confirmed = await showConfirmDialog(
+                'Hapus Semua Tugas Selesai?',
+                `${completedTasks.length} tugas yang sudah selesai akan dihapus untuk seluruh anggota keluarga.`,
+                'Hapus Semua'
+            );
+            if (!confirmed) return;
+
+            const completedIds = completedTasks.filter(t => t.fromSheet).map(t => String(t.id));
             tasks = tasks.filter(task => !task.completed);
+            syncGeneration++;
             saveTasks();
+
+            if (canUseFullSync() && completedIds.length > 0) {
+                mutateSheets(
+                    { action: 'task.clearCompleted' },
+                    {
+                        onSuccess: () => {
+                            pendingTaskDeletes = pendingTaskDeletes.filter(id => !completedIds.includes(id));
+                            savePendingQueues();
+                            showToast('Tugas selesai dihapus dari Google Sheets.');
+                        },
+                        onError: (err) => {
+                            completedIds.forEach(id => {
+                                if (!pendingTaskDeletes.includes(id)) pendingTaskDeletes.push(id);
+                            });
+                            savePendingQueues();
+                            showToast(`Gagal sinkron hapus (${err.message}). Akan dicoba lagi nanti.`);
+                        }
+                    }
+                );
+            }
         };
 
         // --- Navigasi Tab Utama ---
         window.switchMainTab = (tab) => {
-            tasksView.classList.replace('block', 'hidden');
-            targetsView.classList.replace('flex', 'hidden');
-            cashflowView.classList.replace('flex', 'hidden');
-            ibadahView.classList.replace('flex', 'hidden');
+            tasksView.classList.add('hidden');
+            tasksView.classList.remove('block');
+            targetsView.classList.add('hidden');
+            targetsView.classList.remove('flex');
+            cashflowView.classList.add('hidden');
+            cashflowView.classList.remove('flex');
+            ibadahView.classList.add('hidden');
+            ibadahView.classList.remove('flex');
 
             const activeTabClass = 'py-3 px-1 text-center text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 transition-all truncate';
             const inactiveTabClass = 'py-3 px-1 text-center text-xs sm:text-sm font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-indigo-500 dark:hover:text-indigo-400 transition-all truncate';
@@ -992,23 +1218,28 @@
             tabBtnIbadah.className = inactiveTabClass;
 
             if (tab === 'tasks') {
-                tasksView.classList.replace('hidden', 'block');
+                tasksView.classList.remove('hidden');
+                tasksView.classList.add('block');
                 tabBtnTasks.className = activeTabClass;
             } else if (tab === 'targets') {
-                targetsView.classList.replace('hidden', 'flex');
+                targetsView.classList.remove('hidden');
+                targetsView.classList.add('flex');
                 tabBtnTargets.className = activeTabClass;
             } else if (tab === 'cashflow') {
-                cashflowView.classList.replace('hidden', 'flex');
+                cashflowView.classList.remove('hidden');
+                cashflowView.classList.add('flex');
                 tabBtnCashflow.className = activeTabClass;
                 if (!cfDateInput.value) cfDateInput.value = getGMT7DateString();
                 renderCashflow();
-                if (isValidSheetsUrl(getSheetsUrl())) {
-                    syncCashflowFromSheets({ silent: true });
-                }
             } else if (tab === 'ibadah') {
-                ibadahView.classList.replace('hidden', 'flex');
+                ibadahView.classList.remove('hidden');
+                ibadahView.classList.add('flex');
                 tabBtnIbadah.className = activeTabClass;
                 renderIbadah();
+            }
+
+            if (isValidSheetsUrl(getSheetsUrl()) && Date.now() - sheetsLastCheckMs > 3000) {
+                syncAllFromSheets({ silent: true, force: false });
             }
         };
 
@@ -1034,58 +1265,111 @@
             }, 300);
         };
 
-        targetRewardImage.addEventListener('change', (e) => {
+        targetRewardImage.addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) {
                 targetBase64Image = null;
                 return;
             }
-            if (file.size > 1024 * 1024) {
-                showToast('Ukuran gambar cukup besar (>1MB). Disarankan gambar kecil agar penyimpanan lokal tidak penuh.');
+            try {
+                const compressed = await compressImageToDataUrl(file);
+                targetBase64Image = compressed;
+                if (compressed.length > 46000) {
+                    showToast('Gambar masih terlalu besar untuk Google Sheets. Coba gambar yang lebih sederhana.');
+                }
+            } catch (err) {
+                console.error('Gagal kompres gambar:', err);
+                targetBase64Image = null;
+                showToast('Gagal memproses gambar hadiah.');
             }
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                targetBase64Image = event.target.result;
-            };
-            reader.readAsDataURL(file);
         });
 
         createTargetForm.addEventListener('submit', (e) => {
             e.preventDefault();
             if (!isTargetAdmin()) return showToast('Hanya admin (Fiky / Tata) yang dapat membuat target!');
             const newTarget = {
-                id: Date.now(),
+                id: makeId('target'),
                 text: targetNameInput.value.trim(),
                 targetCount: parseInt(targetCountInput.value, 10),
                 currentCount: 0,
                 rewardText: targetRewardName.value.trim(),
                 rewardImage: targetBase64Image,
-                createdBy: currentUser
+                createdBy: currentUser,
+                fromSheet: false,
+                pendingSync: canUseFullSync()
             };
             targets.unshift(newTarget);
+            syncGeneration++;
             saveTargets();
             closeTargetModal();
+
+            if (canUseFullSync()) {
+                mutateSheets(
+                    { action: 'target.add', actor: currentUser, target: stripSyncMeta(newTarget) },
+                    {
+                        onSuccess: (res) => {
+                            markTargetSynced(newTarget.id);
+                            if (res && res.imageSkipped) {
+                                showToast('Target tersimpan, tetapi gambar terlalu besar untuk sel Sheets.');
+                            }
+                            render();
+                        },
+                        onError: (err) => {
+                            showToast(`Gagal sinkron target (${err.message}). Disimpan lokal sementara.`);
+                        }
+                    }
+                );
+            }
         });
 
         const saveTargets = () => {
-            try {
-                localStorage.setItem(STORAGE_KEYS.targets, JSON.stringify(targets));
-            } catch (e) {
-                console.warn('Batas penyimpanan lokal tercapai:', e);
-                showToast('Penyimpanan lokal penuh! Coba pakai gambar hadiah yang lebih kecil.');
-            }
+            saveTargetsLocal();
             render();
         };
 
-        window.deleteTarget = (id) => {
+        window.deleteTarget = async (id) => {
             if (!isTargetAdmin()) return showToast('Hanya admin (Fiky / Tata) yang dapat menghapus target!');
-            targets = targets.filter(t => t.id !== id);
+            const targetId = String(id);
+            const target = targets.find(t => String(t.id) === targetId);
+            if (!target) return;
+
+            const confirmed = await showConfirmDialog(
+                'Hapus Target?',
+                `Target "${target.text}" (${target.currentCount}/${target.targetCount}) akan dihapus.`
+            );
+            if (!confirmed) return;
+
+            clearTimeout(targetStarTimers.get(targetId));
+            targetStarTimers.delete(targetId);
+
+            targets = targets.filter(t => String(t.id) !== targetId);
+            syncGeneration++;
             saveTargets();
+
+            if (canUseFullSync() && target.fromSheet) {
+                mutateSheets(
+                    { action: 'target.delete', actor: currentUser, id: targetId },
+                    {
+                        onSuccess: () => {
+                            pendingTargetDeletes = pendingTargetDeletes.filter(x => x !== targetId);
+                            savePendingQueues();
+                        },
+                        onError: (err) => {
+                            if (!pendingTargetDeletes.includes(targetId)) {
+                                pendingTargetDeletes.push(targetId);
+                                savePendingQueues();
+                            }
+                            showToast(`Gagal hapus target di Sheets (${err.message}).`);
+                        }
+                    }
+                );
+            }
         };
 
         window.toggleTargetCell = (targetId, cellIndex) => {
             if (!isTargetAdmin()) return showToast('Hanya admin (Fiky / Tata) yang dapat memberikan bintang target!');
-            const target = targets.find(t => t.id === targetId);
+            const idStr = String(targetId);
+            const target = targets.find(t => String(t.id) === idStr);
             if (!target) return;
 
             if (target.currentCount === cellIndex + 1) {
@@ -1101,7 +1385,41 @@
                     });
                 }
             }
+
+            if (canUseFullSync()) target.pendingSync = true;
+            syncGeneration++;
             saveTargets();
+
+            // Debounce agar klik bintang berurutan terkirim sekali dengan nilai akhir terbaru
+            if (canUseFullSync()) {
+                clearTimeout(targetStarTimers.get(idStr));
+                const timer = setTimeout(() => {
+                    targetStarTimers.delete(idStr);
+                    const latest = targets.find(t => String(t.id) === idStr);
+                    if (!latest) return;
+                    const desiredCount = latest.currentCount;
+                    mutateSheets(
+                        {
+                            action: 'target.update',
+                            actor: currentUser,
+                            target: { id: idStr, currentCount: desiredCount }
+                        },
+                        {
+                            onSuccess: () => {
+                                const nowTarget = targets.find(t => String(t.id) === idStr);
+                                if (nowTarget && nowTarget.currentCount === desiredCount) {
+                                    markTargetSynced(idStr);
+                                    render();
+                                }
+                            },
+                            onError: (err) => {
+                                showToast(`Gagal sinkron bintang target (${err.message}).`);
+                            }
+                        }
+                    );
+                }, 250);
+                targetStarTimers.set(idStr, timer);
+            }
         };
 
         const renderTargetsList = () => {
@@ -1116,28 +1434,33 @@
             }
 
             targetListEl.innerHTML = targets.map(target => {
-                const rows = target.targetCount / 8;
+                const targetIdStr = String(target.id);
+                const rows = Math.max(1, Math.ceil(target.targetCount / 8));
                 let cellsHTML = '';
                 for (let i = 0; i < target.targetCount; i++) {
                     const isStarred = i < target.currentCount;
                     cellsHTML += `
-                        <div onclick="toggleTargetCell(${target.id}, ${i})" title="Step ${i + 1}"
+                        <div data-target-id="${escapeAttr(targetIdStr)}" data-cell-index="${i}" onclick="toggleTargetCell(this.dataset.targetId, Number(this.dataset.cellIndex))" title="Step ${i + 1}"
                              class="aspect-square bg-white dark:bg-slate-800 flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 ${isStarred ? 'shadow-inner' : 'hover:bg-slate-50 dark:hover:bg-slate-700'}">
                             ${isStarred ? '<svg class="w-4/5 h-4/5 text-yellow-400 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>' : ''}
                         </div>`;
                 }
 
                 const isComplete = target.currentCount >= target.targetCount;
+                const pendingBadge = target.pendingSync
+                    ? '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 shrink-0">Belum Sinkron</span>'
+                    : '';
                 return `
                 <div class="bg-white dark:bg-slate-800 rounded-2xl p-1 shadow-sm border ${isComplete ? 'border-yellow-400 dark:border-yellow-500 shadow-yellow-400/20' : 'border-slate-200 dark:border-slate-700'} relative overflow-hidden transition-all">
                     ${isComplete ? '<div class="absolute inset-0 bg-yellow-400/10 dark:bg-yellow-500/10 pointer-events-none"></div>' : ''}
                     <div class="p-3 pb-2 flex justify-between items-center z-10 relative gap-2">
                         <h3 class="font-bold text-base sm:text-lg text-slate-800 dark:text-white flex items-center gap-2 min-w-0 truncate">
                             ${isComplete ? '🏆' : '🎯'} <span class="truncate">${escapeHtml(target.text)}</span>
+                            ${pendingBadge}
                         </h3>
                         <div class="flex items-center gap-3 shrink-0">
                             <span class="text-sm font-semibold ${isComplete ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-500 dark:text-slate-400'}">${target.currentCount} / ${target.targetCount}</span>
-                            ${isTargetAdmin() ? `<button type="button" onclick="deleteTarget(${target.id})" class="text-slate-400 hover:text-red-500 transition-colors" aria-label="Hapus target">
+                            ${isTargetAdmin() ? `<button type="button" data-target-id="${escapeAttr(targetIdStr)}" onclick="deleteTarget(this.dataset.targetId)" class="text-slate-400 hover:text-red-500 transition-colors" aria-label="Hapus target">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
                             </button>` : ''}
                         </div>
@@ -1158,10 +1481,11 @@
 
         // --- Edit Task Modal Actions ---
         window.openEditModal = (id) => {
-            const task = tasks.find(t => t.id === id);
+            const targetId = String(id);
+            const task = tasks.find(t => String(t.id) === targetId);
             if (!task) return;
 
-            editTaskId.value = task.id;
+            editTaskId.value = targetId;
             editTaskInput.value = task.text;
             editAssigneeInput.value = task.assignee || '';
             editDateInput.value = task.dueDate || '';
@@ -1182,18 +1506,37 @@
 
         editForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const id = parseInt(editTaskId.value, 10);
-            const taskIndex = tasks.findIndex(t => t.id === id);
+            const id = String(editTaskId.value);
+            const taskIndex = tasks.findIndex(t => String(t.id) === id);
             if (taskIndex !== -1) {
-                tasks[taskIndex] = {
+                const updatedTask = {
                     ...tasks[taskIndex],
+                    id,
                     text: editTaskInput.value.trim(),
                     assignee: editAssigneeInput.value.trim() || null,
                     dueDate: editDateInput.value || null,
-                    recurrence: editRecurrenceInput.value || 'none'
+                    recurrence: editRecurrenceInput.value || 'none',
+                    pendingSync: canUseFullSync()
                 };
+                tasks[taskIndex] = updatedTask;
+                syncGeneration++;
                 saveTasks();
                 closeEditModal();
+
+                if (canUseFullSync()) {
+                    mutateSheets(
+                        { action: 'task.update', task: stripSyncMeta(updatedTask) },
+                        {
+                            onSuccess: () => {
+                                markTaskSynced(id);
+                                render();
+                            },
+                            onError: (err) => {
+                                showToast(`Gagal sinkron edit tugas (${err.message}).`);
+                            }
+                        }
+                    );
+                }
             }
         });
 
@@ -1207,7 +1550,57 @@
             render();
         };
 
-        // --- Google Sheets Sync UI & API (Khusus Cashflow) ---
+        // --- Unified Google Sheets Real-Time Sync Engine ---
+        const canUseFullSync = () => isValidSheetsUrl(getSheetsUrl()) && sheetsSupportsAll !== false;
+
+        const stripSyncMeta = (obj) => {
+            if (!obj || typeof obj !== 'object') return obj;
+            const copy = { ...obj };
+            delete copy.fromSheet;
+            delete copy.pendingSync;
+            return copy;
+        };
+
+        const markTaskSynced = (id) => {
+            const targetId = String(id);
+            const idx = tasks.findIndex(t => String(t.id) === targetId);
+            if (idx !== -1) {
+                tasks[idx] = { ...tasks[idx], fromSheet: true, pendingSync: false };
+                saveTasksLocal();
+            }
+        };
+
+        const markTargetSynced = (id) => {
+            const targetId = String(id);
+            const idx = targets.findIndex(t => String(t.id) === targetId);
+            if (idx !== -1) {
+                targets[idx] = { ...targets[idx], fromSheet: true, pendingSync: false };
+                saveTargetsLocal();
+            }
+        };
+
+        const getPendingCounts = () => {
+            const cashflowPending = cashflow.filter(c => c.pendingSync).length;
+            const taskPending = tasks.filter(t => t.pendingSync).length;
+            const targetPending = targets.filter(t => t.pendingSync).length;
+            const ibadahPendingCount = Object.keys(ibadahPending).length;
+            const deletePending = pendingTaskDeletes.length + pendingTargetDeletes.length;
+            return {
+                cashflowPending,
+                taskPending,
+                targetPending,
+                ibadahPendingCount,
+                deletePending,
+                total: cashflowPending + taskPending + targetPending + ibadahPendingCount + deletePending
+            };
+        };
+
+        const saveServerVersion = (version) => {
+            if (!version) return;
+            sheetsServerVersion = String(version);
+            localStorage.setItem(STORAGE_KEYS.sheetsVersion, sheetsServerVersion);
+        };
+
         const updateSheetsSyncUI = () => {
             const dot = document.getElementById('cf-sync-dot');
             const status = document.getElementById('cf-sync-status');
@@ -1218,7 +1611,21 @@
 
             const url = getSheetsUrl();
             const lastSync = localStorage.getItem(STORAGE_KEYS.sheetsLastSync);
-            const pendingCount = cashflow.filter(c => c.pendingSync).length;
+            const pending = getPendingCounts();
+
+            if (sheetsUpgradeNote) {
+                sheetsUpgradeNote.classList.toggle('hidden', sheetsSupportsAll !== false);
+            }
+            if (sheetsUploadBtn && !sheetsUploadBtn.disabled) {
+                const localUnsyncedCount =
+                    cashflow.filter(c => !c.fromSheet || c.pendingSync).length +
+                    tasks.filter(t => !t.fromSheet || t.pendingSync).length +
+                    (isTargetAdmin() ? targets.filter(t => !t.fromSheet || t.pendingSync).length : 0) +
+                    Object.keys(ibadahPending).length;
+                sheetsUploadBtn.innerText = localUnsyncedCount > 0
+                    ? `Upload / Sinkronkan Data Lokal (${localUnsyncedCount} item)`
+                    : 'Upload / Sinkronkan Semua Data Lokal ke Sheet';
+            }
 
             if (!isValidSheetsUrl(url)) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
@@ -1234,17 +1641,27 @@
             if (sheetsSyncState === 'syncing') {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
                 status.innerText = 'Menyinkronkan...';
-                sub.innerText = 'Mengakses sheet Cashflow';
+                sub.innerText = 'Memperbarui seluruh data keluarga';
                 if (refreshIcon) refreshIcon.classList.add('animate-sync-spin');
+            } else if (sheetsSyncState === 'partial') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                status.innerText = 'Cashflow Live • Update Code.gs';
+                sub.innerText = 'Salin Code.gs baru & Deploy New version';
+                if (refreshIcon) refreshIcon.classList.remove('animate-sync-spin');
             } else if (sheetsSyncState === 'error') {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-                status.innerText = 'Gagal Sinkronisasi';
+                status.innerText = pending.total > 0 ? `Offline (${pending.total} tertunda)` : 'Gagal Sinkronisasi';
                 sub.innerText = sheetsLastError || 'Cek koneksi atau URL Web App';
                 if (refreshIcon) refreshIcon.classList.remove('animate-sync-spin');
+            } else if (pending.total > 0) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                status.innerText = `Live Sync (${pending.total} tertunda)`;
+                sub.innerText = lastSync ? `Terakhir sinkron: ${lastSync}` : 'Menunggu koneksi stabil';
+                if (refreshIcon) refreshIcon.classList.remove('animate-sync-spin');
             } else {
-                dot.className = `w-2.5 h-2.5 rounded-full ${pendingCount > 0 ? 'bg-amber-400' : 'bg-emerald-500'} shrink-0`;
-                status.innerText = pendingCount > 0 ? `Sheet Cashflow (${pendingCount} tertunda)` : 'Terhubung: Sheet Cashflow';
-                sub.innerText = lastSync ? `Terakhir sinkron: ${lastSync}` : 'Siap membaca & mencatat data';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+                status.innerText = 'Live Sync Aktif (Semua Fitur)';
+                sub.innerText = lastSync ? `Terakhir sinkron: ${lastSync} • Auto 10 dtk` : 'Terhubung ke Google Sheets';
                 if (refreshIcon) refreshIcon.classList.remove('animate-sync-spin');
             }
         };
@@ -1281,121 +1698,529 @@
             if (!json.ok) {
                 throw new Error(json.error || 'Respons Google Sheets gagal.');
             }
+            if (json.version) saveServerVersion(json.version);
             return json;
         };
 
-        // Tarik data terbaru dari sheet 'Cashflow'
-        window.syncCashflowFromSheets = async ({ silent = false } = {}) => {
+        const mutateSheets = async (payload, { onSuccess, onError } = {}) => {
+            inFlightMutations++;
+            updateSheetsSyncUI();
+            try {
+                const res = await postToSheets(payload);
+                localStorage.setItem(STORAGE_KEYS.sheetsLastSync, formatNowTimeGMT7());
+                if (sheetsSupportsAll !== false) sheetsSyncState = 'ok';
+                sheetsLastError = '';
+                if (typeof onSuccess === 'function') onSuccess(res);
+                return res;
+            } catch (err) {
+                console.error('Gagal kirim mutasi ke Sheets:', payload.action, err);
+                const msg = String(err && err.message ? err.message : err);
+                if (/Action POST tidak dikenali/i.test(msg)) {
+                    sheetsSupportsAll = false;
+                    sheetsSyncState = 'partial';
+                } else {
+                    sheetsSyncState = 'error';
+                    sheetsLastError = msg || 'Gagal kirim ke Sheets';
+                }
+                if (typeof onError === 'function') onError(err);
+                return null;
+            } finally {
+                inFlightMutations = Math.max(0, inFlightMutations - 1);
+                updateSheetsSyncUI();
+            }
+        };
+
+        const syncUserToSheets = async (username) => {
+            if (!username || !canUseFullSync()) return;
+            await mutateSheets(
+                { action: 'user.register', username },
+                {
+                    onSuccess: (res) => {
+                        if (res && res.user && !hasUserCI(registeredUsers, res.user)) {
+                            registeredUsers.push(res.user);
+                            saveUsersLocal();
+                            render();
+                        }
+                    },
+                    onError: () => {}
+                }
+            );
+        };
+
+        const applyRemoteIbadahWithPending = (remoteIbadah) => {
+            const merged = {};
+            const source = (remoteIbadah && typeof remoteIbadah === 'object') ? remoteIbadah : {};
+
+            Object.keys(source).forEach(date => {
+                merged[date] = { subuh: [], dzuhur: [], ashar: [], maghrib: [], isya: [] };
+                PRAYERS_LIST.forEach(p => {
+                    const list = Array.isArray(source[date][p]) ? source[date][p] : [];
+                    merged[date][p] = mergeUniqueUsers(list);
+                });
+            });
+
+            // Overlay toggle offline yang belum tersinkron agar tidak tertimpa
+            Object.keys(ibadahPending).forEach(key => {
+                const entry = ibadahPending[key];
+                if (!entry || !entry.date || !entry.user || !PRAYERS_LIST.includes(entry.prayer)) return;
+                if (!merged[entry.date]) {
+                    merged[entry.date] = { subuh: [], dzuhur: [], ashar: [], maghrib: [], isya: [] };
+                }
+                const list = merged[entry.date][entry.prayer];
+                const idx = list.findIndex(u => String(u).toLowerCase() === entry.user.toLowerCase());
+                if (entry.checked && idx === -1) list.push(entry.user);
+                if (!entry.checked && idx !== -1) list.splice(idx, 1);
+            });
+
+            ibadah = merged;
+            saveIbadahLocal();
+        };
+
+        const sortCashflowList = (items) => {
+            items.sort((a, b) => {
+                if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+                return (b.sheetRow || 0) - (a.sheetRow || 0);
+            });
+            return items;
+        };
+
+        const mapRemoteCashflowRows = (rawRows) => sortCashflowList(
+            (Array.isArray(rawRows) ? rawRows : []).map((row) => ({
+                id: `sheet-${row.sheetRow}`,
+                sheetRow: row.sheetRow,
+                desc: String(row.desc || ''),
+                amount: Number(row.amount) || 0,
+                type: row.type === 'in' ? 'in' : 'out',
+                date: String(row.date || ''),
+                by: String(row.by || 'Anonim'),
+                fromSheet: true,
+                pendingSync: false
+            }))
+        );
+
+        const syncCashflowLegacy = async ({ silent = false } = {}) => {
+            const url = getSheetsUrl();
+            const token = getSheetsToken();
+            const sep = url.includes('?') ? '&' : '?';
+            const requestUrl = `${url}${sep}action=list${token ? '&token=' + encodeURIComponent(token) : ''}&_t=${Date.now()}`;
+            const response = await fetch(requestUrl, { redirect: 'follow' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+            if (!json.ok) throw new Error(json.error || 'Gagal membaca sheet Cashflow.');
+
+            const pendingLocal = cashflow.filter(c => c.pendingSync);
+            const remoteItems = mapRemoteCashflowRows(json.rows);
+            cashflow = [...pendingLocal, ...remoteItems];
+            saveCashflowLocal();
+            localStorage.setItem(STORAGE_KEYS.sheetsLastSync, formatNowTimeGMT7());
+
+            sheetsSupportsAll = false;
+            sheetsSyncState = 'partial';
+            sheetsLastError = '';
+            updateSheetsSyncUI();
+            renderCashflow();
+            if (!silent) showToast(`Cashflow sinkron (${remoteItems.length} data). Update Code.gs untuk sinkron semua tab.`);
+            return true;
+        };
+
+        // Tarik seluruh data terbaru dari 5 sheet dalam satu permintaan hemat kuota
+        window.syncAllFromSheets = async ({ silent = false, force = false } = {}) => {
             const url = getSheetsUrl();
             if (!isValidSheetsUrl(url)) {
                 updateSheetsSyncUI();
                 if (!silent) showToast('Atur URL Web App Google Apps Script terlebih dahulu.');
                 return false;
             }
+            if (isSyncInFlight) return false;
+            if (silent && inFlightMutations > 0) return false;
 
-            sheetsSyncState = 'syncing';
-            sheetsLastError = '';
-            updateSheetsSyncUI();
+            const shouldForce = force || !sheetsServerVersion || (Date.now() - sheetsLastFullSyncMs > FORCE_FULL_SYNC_EVERY_MS);
+            const startedGen = syncGeneration;
+            isSyncInFlight = true;
+            sheetsLastCheckMs = Date.now();
+
+            if (!silent) {
+                sheetsSyncState = 'syncing';
+                sheetsLastError = '';
+                updateSheetsSyncUI();
+            }
 
             try {
+                // Jika backend terdeteksi masih versi lama (Cashflow saja), tetap sinkronkan Cashflow
+                // kecuali saat user klik Refresh manual / force agar otomatis mendeteksi jika Code.gs baru sudah di-deploy.
+                if (sheetsSupportsAll === false && !force) {
+                    return await syncCashflowLegacy({ silent });
+                }
+
                 const token = getSheetsToken();
                 const sep = url.includes('?') ? '&' : '?';
-                const requestUrl = `${url}${sep}action=list${token ? '&token=' + encodeURIComponent(token) : ''}&_t=${Date.now()}`;
+                const sinceParam = (!shouldForce && sheetsServerVersion) ? `&since=${encodeURIComponent(sheetsServerVersion)}` : '';
+                const forceParam = shouldForce ? '&force=1' : '';
+                const requestUrl = `${url}${sep}action=getAll${token ? '&token=' + encodeURIComponent(token) : ''}${sinceParam}${forceParam}&_t=${Date.now()}`;
+
                 const response = await fetch(requestUrl, { redirect: 'follow' });
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const json = await response.json();
+
+                // Deteksi otomatis Code.gs lama (mengembalikan rows Cashflow tanpa tasks/capabilities atau error Action tidak dikenali)
                 if (!json.ok) {
-                    throw new Error(json.error || 'Gagal membaca sheet Cashflow.');
+                    const errMsg = String(json.error || '');
+                    if (/Action GET tidak dikenali|Unknown action/i.test(errMsg)) {
+                        return await syncCashflowLegacy({ silent });
+                    }
+                    throw new Error(errMsg || 'Gagal membaca Google Sheets.');
                 }
 
-                // Pertahankan catatan lokal yang belum tersinkron agar tidak hilang
-                const pendingLocal = cashflow.filter(c => c.pendingSync);
+                const isFullBackend = Array.isArray(json.capabilities) && json.capabilities.includes('tasks');
+                const hasFullPayload = Array.isArray(json.tasks) && Array.isArray(json.targets);
+                if (!isFullBackend && !hasFullPayload) {
+                    return await syncCashflowLegacy({ silent });
+                }
 
-                const remoteItems = (Array.isArray(json.rows) ? json.rows : []).map((row) => ({
-                    id: `sheet-${row.sheetRow}`,
-                    sheetRow: row.sheetRow,
-                    desc: String(row.desc || ''),
-                    amount: Number(row.amount) || 0,
-                    type: row.type === 'in' ? 'in' : 'out',
-                    date: String(row.date || ''),
-                    by: String(row.by || 'Anonim'),
-                    fromSheet: true,
-                    pendingSync: false
-                }));
+                sheetsSupportsAll = true;
+                if (json.version) saveServerVersion(json.version);
 
-                // Urutkan terbaru di paling atas berdasarkan tanggal lalu nomor baris
-                remoteItems.sort((a, b) => {
-                    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-                    return (b.sheetRow || 0) - (a.sheetRow || 0);
-                });
+                // Abaikan respons jika ada mutasi lokal yang terjadi selama request berlangsung
+                if (startedGen !== syncGeneration || inFlightMutations > 0) {
+                    sheetsSyncState = 'ok';
+                    updateSheetsSyncUI();
+                    return true;
+                }
 
-                cashflow = [...pendingLocal, ...remoteItems];
-                saveCashflowLocal();
                 localStorage.setItem(STORAGE_KEYS.sheetsLastSync, formatNowTimeGMT7());
 
+                if (json.unchanged) {
+                    sheetsSyncState = 'ok';
+                    sheetsLastError = '';
+                    updateSheetsSyncUI();
+                    if (!silent) showToast('Semua data sudah paling baru.');
+                    return true;
+                }
+
+                sheetsLastFullSyncMs = Date.now();
+
+                // 1. Cashflow (pertahankan item lokal pendingSync / belum pernah diupload, hindari duplikat)
+                const remoteCf = mapRemoteCashflowRows(json.cashflow);
+                const remoteCfKeys = new Set(remoteCf.map(c => `${c.date}|${c.type}|${c.desc.trim().toLowerCase()}|${c.amount}|${c.by.trim().toLowerCase()}`));
+                const pendingCf = cashflow.filter(c => {
+                    if (c.pendingSync) return true;
+                    if (!c.fromSheet) {
+                        const k = `${c.date}|${c.type}|${String(c.desc || '').trim().toLowerCase()}|${Number(c.amount) || 0}|${String(c.by || 'Anonim').trim().toLowerCase()}`;
+                        return !remoteCfKeys.has(k);
+                    }
+                    return false;
+                });
+                cashflow = [...pendingCf, ...remoteCf];
+                saveCashflowLocal();
+
+                // 2. Tasks (pertahankan item lokal pendingSync atau data lokal lama pra-upgrade, sembunyikan pendingTaskDeletes)
+                const isSampleTask = (t) => String(t.id) === '1' && t.createdBy === 'System';
+                const deletedTaskSet = new Set(pendingTaskDeletes.map(String));
+                const remoteTasks = (Array.isArray(json.tasks) ? json.tasks : [])
+                    .map(t => ({
+                        id: String(t.id),
+                        text: String(t.text || ''),
+                        completed: Boolean(t.completed),
+                        dueDate: t.dueDate || null,
+                        assignee: t.assignee || null,
+                        recurrence: t.recurrence || 'none',
+                        createdBy: t.createdBy || null,
+                        completedBy: t.completedBy || null,
+                        fromSheet: true,
+                        pendingSync: false
+                    }))
+                    .filter(t => !deletedTaskSet.has(t.id));
+                const remoteTaskIds = new Set(remoteTasks.map(t => t.id));
+                const localTasksToKeep = tasks
+                    .filter(t => !isSampleTask(t) && (t.pendingSync || (!t.fromSheet && !remoteTaskIds.has(String(t.id)))))
+                    .map(t => ({ ...t, id: String(t.id), pendingSync: true }));
+                const keptTaskIds = new Set(localTasksToKeep.map(t => t.id));
+                tasks = [...localTasksToKeep, ...remoteTasks.filter(t => !keptTaskIds.has(t.id))];
+                saveTasksLocal();
+
+                // 3. Targets (pertahankan item lokal pendingSync atau data lokal lama pra-upgrade)
+                const deletedTargetSet = new Set(pendingTargetDeletes.map(String));
+                const remoteTargets = (Array.isArray(json.targets) ? json.targets : [])
+                    .map(t => ({
+                        id: String(t.id),
+                        text: String(t.text || ''),
+                        targetCount: Number(t.targetCount) || 16,
+                        currentCount: Number(t.currentCount) || 0,
+                        rewardText: String(t.rewardText || ''),
+                        rewardImage: t.rewardImage || null,
+                        createdBy: t.createdBy || null,
+                        fromSheet: true,
+                        pendingSync: false
+                    }))
+                    .filter(t => !deletedTargetSet.has(t.id));
+                const remoteTargetIds = new Set(remoteTargets.map(t => t.id));
+                const localTargetsToKeep = targets
+                    .filter(t => t.pendingSync || (!t.fromSheet && !remoteTargetIds.has(String(t.id))))
+                    .map(t => ({ ...t, id: String(t.id), pendingSync: true }));
+                const keptTargetIds = new Set(localTargetsToKeep.map(t => t.id));
+                targets = [...localTargetsToKeep, ...remoteTargets.filter(t => !keptTargetIds.has(t.id))];
+                saveTargetsLocal();
+
+                // 4. Ibadah (migrasi satu kali agar ceklis shalat lokal pra-upgrade tidak hilang)
+                if (!localStorage.getItem(STORAGE_KEYS.migratedV2)) {
+                    const remoteIbadah = (json.ibadah && typeof json.ibadah === 'object') ? json.ibadah : {};
+                    Object.keys(ibadah || {}).forEach(date => {
+                        const dayObj = ibadah[date];
+                        if (!dayObj || typeof dayObj !== 'object') return;
+                        PRAYERS_LIST.forEach(p => {
+                            const localUsers = Array.isArray(dayObj[p]) ? dayObj[p] : [];
+                            const remoteUsersForPrayer = (remoteIbadah[date] && Array.isArray(remoteIbadah[date][p])) ? remoteIbadah[date][p] : [];
+                            localUsers.forEach(u => {
+                                const clean = String(u || '').trim();
+                                if (!clean || hasUserCI(remoteUsersForPrayer, clean)) return;
+                                const key = `${date}|${clean.toLowerCase()}|${p}`;
+                                if (!ibadahPending[key]) {
+                                    ibadahPending[key] = { date, user: clean, prayer: p, checked: true };
+                                }
+                            });
+                        });
+                    });
+                    savePendingQueues();
+                    localStorage.setItem(STORAGE_KEYS.migratedV2, '1');
+                }
+                applyRemoteIbadahWithPending(json.ibadah);
+
+                // 5. Users (gabungkan nama unik agar seluruh anggota muncul di dropdown Assignee & Login)
+                const remoteUsers = Array.isArray(json.users) ? json.users : [];
+                registeredUsers = mergeUniqueUsers(remoteUsers, registeredUsers, currentUser ? [currentUser] : []);
+                saveUsersLocal();
+
                 sheetsSyncState = 'ok';
+                sheetsLastError = '';
                 updateSheetsSyncUI();
+                render();
                 renderCashflow();
-                if (!silent) showToast(`Berhasil sinkron ${remoteItems.length} data dari sheet Cashflow.`);
+                renderIbadah();
+
+                // Daftarkan otomatis akun yang sedang login jika belum ada di sheet Users
+                if (currentUser && !hasUserCI(remoteUsers, currentUser)) {
+                    syncUserToSheets(currentUser);
+                }
+
+                if (!silent) {
+                    showToast(`Sinkron selesai: ${remoteTasks.length} tugas, ${remoteCf.length} cashflow, ${remoteTargets.length} target.`);
+                }
                 return true;
             } catch (error) {
-                console.error('Gagal sync Cashflow:', error);
+                console.error('Gagal sync Google Sheets:', error);
                 sheetsSyncState = 'error';
                 sheetsLastError = error.message || 'Gagal terhubung ke Google Sheets';
                 updateSheetsSyncUI();
                 if (!silent) showToast(`Gagal membaca Sheets: ${sheetsLastError}`);
                 return false;
+            } finally {
+                isSyncInFlight = false;
             }
         };
 
-        // Upload catatan lokal (lama atau pending offline) ke sheet 'Cashflow'
-        window.uploadLocalCashflowToSheets = async () => {
-            const url = getSheetsUrl();
-            if (!isValidSheetsUrl(url)) {
-                showToast('Simpan URL Web App yang valid terlebih dahulu.');
-                return;
-            }
-            const localOnly = cashflow.filter(c => !c.fromSheet || c.pendingSync);
-            if (localOnly.length === 0) {
-                showToast('Tidak ada catatan lokal baru untuk diupload.');
-                return;
+        // Alias untuk kompatibilitas
+        window.syncCashflowFromSheets = (opts) => syncAllFromSheets(opts);
+
+        const flushPendingQueues = async ({ silent = true } = {}) => {
+            if (!canUseFullSync() || !navigator.onLine) return;
+            const pending = getPendingCounts();
+            if (pending.total === 0) return;
+
+            let touched = false;
+
+            // Hapus tertunda: Tasks
+            if (pendingTaskDeletes.length > 0) {
+                const toDelete = [...pendingTaskDeletes];
+                for (const id of toDelete) {
+                    const res = await mutateSheets({ action: 'task.delete', id });
+                    if (res) {
+                        pendingTaskDeletes = pendingTaskDeletes.filter(x => x !== id);
+                        touched = true;
+                    }
+                }
+                savePendingQueues();
             }
 
-            sheetsUploadBtn.disabled = true;
-            sheetsUploadBtn.innerText = 'Mengupload...';
-            try {
-                const payloadRecords = localOnly.map(c => ({
+            // Hapus tertunda: Targets (hanya admin)
+            if (isTargetAdmin() && pendingTargetDeletes.length > 0) {
+                const toDelete = [...pendingTargetDeletes];
+                for (const id of toDelete) {
+                    const res = await mutateSheets({ action: 'target.delete', actor: currentUser, id });
+                    if (res) {
+                        pendingTargetDeletes = pendingTargetDeletes.filter(x => x !== id);
+                        touched = true;
+                    }
+                }
+                savePendingQueues();
+            }
+
+            // Ibadah tertunda
+            const ibadahKeys = Object.keys(ibadahPending);
+            if (ibadahKeys.length > 0) {
+                for (const key of ibadahKeys) {
+                    const entry = ibadahPending[key];
+                    const res = await mutateSheets({ action: 'ibadah.toggle', ...entry });
+                    if (res) {
+                        delete ibadahPending[key];
+                        touched = true;
+                    }
+                }
+                savePendingQueues();
+            }
+
+            // Tasks tertunda
+            const unsyncedTasks = tasks.filter(t => t.pendingSync);
+            if (unsyncedTasks.length > 0) {
+                const res = await mutateSheets({ action: 'task.syncAll', records: unsyncedTasks.map(stripSyncMeta) });
+                if (res) {
+                    tasks = tasks.map(t => (t.pendingSync ? { ...t, fromSheet: true, pendingSync: false } : t));
+                    saveTasksLocal();
+                    touched = true;
+                }
+            }
+
+            // Targets tertunda (hanya admin)
+            const unsyncedTargets = isTargetAdmin() ? targets.filter(t => t.pendingSync) : [];
+            if (unsyncedTargets.length > 0) {
+                const res = await mutateSheets({ action: 'target.syncAll', actor: currentUser, records: unsyncedTargets.map(stripSyncMeta) });
+                if (res) {
+                    targets = targets.map(t => (t.pendingSync ? { ...t, fromSheet: true, pendingSync: false } : t));
+                    saveTargetsLocal();
+                    touched = true;
+                }
+            }
+
+            // Cashflow tertunda
+            const unsyncedCf = cashflow.filter(c => c.pendingSync);
+            if (unsyncedCf.length > 0) {
+                const payloadRecords = unsyncedCf.map(c => ({
                     by: c.by || currentUser || 'Anonim',
                     date: c.date,
                     type: c.type,
                     desc: c.desc,
                     amount: Number(c.amount) || 0
                 }));
+                const res = await mutateSheets({ action: 'syncAll', records: payloadRecords });
+                if (res) {
+                    cashflow = cashflow.map(c => (c.pendingSync ? { ...c, pendingSync: false } : c));
+                    saveCashflowLocal();
+                    touched = true;
+                }
+            }
 
-                const res = await postToSheets({ action: 'syncAll', records: payloadRecords });
+            if (touched) {
+                await syncAllFromSheets({ silent: true, force: true });
+                if (!silent) showToast('Perubahan tertunda berhasil disinkronkan!');
+            }
+        };
 
-                // Tandai selesai agar tidak terduplikasi lalu tarik data resmi dari Sheets
-                cashflow = cashflow.map(c => ({ ...c, pendingSync: false }));
-                saveCashflowLocal();
-                await syncCashflowFromSheets({ silent: true });
-                showToast(`Sinkron selesai! ${res.added || 0} catatan baru ditambahkan ke Google Sheets.`);
+        // Upload seluruh data lokal (lama atau offline) ke 5 tab Google Sheets
+        window.uploadAllLocalToSheets = async () => {
+            const url = getSheetsUrl();
+            if (!isValidSheetsUrl(url)) {
+                showToast('Simpan URL Web App yang valid terlebih dahulu.');
+                return;
+            }
+
+            sheetsUploadBtn.disabled = true;
+            sheetsUploadBtn.innerText = 'Mengupload semua data...';
+            const summary = [];
+
+            try {
+                // Jika sebelumnya terdeteksi Code.gs lama, cek ulang lewat ping barangkali baru saja di-deploy
+                if (sheetsSupportsAll === false) {
+                    try {
+                        const token = getSheetsToken();
+                        const sep = url.includes('?') ? '&' : '?';
+                        const pingRes = await fetch(`${url}${sep}action=ping${token ? '&token=' + encodeURIComponent(token) : ''}&_t=${Date.now()}`, { redirect: 'follow' });
+                        if (pingRes.ok) {
+                            const pingJson = await pingRes.json();
+                            if (pingJson.ok && Array.isArray(pingJson.capabilities) && pingJson.capabilities.includes('tasks')) {
+                                sheetsSupportsAll = true;
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                // Cashflow lokal
+                const localCf = cashflow.filter(c => !c.fromSheet || c.pendingSync);
+                if (localCf.length > 0) {
+                    const cfRes = await postToSheets({
+                        action: 'syncAll',
+                        records: localCf.map(c => ({
+                            by: c.by || currentUser || 'Anonim',
+                            date: c.date,
+                            type: c.type,
+                            desc: c.desc,
+                            amount: Number(c.amount) || 0
+                        }))
+                    });
+                    cashflow = cashflow.map(c => ({ ...c, fromSheet: true, pendingSync: false }));
+                    saveCashflowLocal();
+                    summary.push(`${cfRes.added || 0} cashflow`);
+                }
+
+                if (sheetsSupportsAll !== false) {
+                    // Users lokal
+                    if (registeredUsers.length > 0) {
+                        const uRes = await postToSheets({ action: 'user.syncAll', users: registeredUsers });
+                        if (uRes.added) summary.push(`${uRes.added} anggota`);
+                    }
+
+                    // Tasks lokal (lewati tugas contoh bawaan)
+                    const localTasks = tasks.filter(t => (!t.fromSheet || t.pendingSync) && !(t.id === '1' && t.createdBy === 'System'));
+                    if (localTasks.length > 0) {
+                        const tRes = await postToSheets({ action: 'task.syncAll', records: localTasks.map(stripSyncMeta) });
+                        tasks = tasks.map(t => ({ ...t, fromSheet: true, pendingSync: false }));
+                        saveTasksLocal();
+                        summary.push(`${(tRes.added || 0) + (tRes.updated || 0)} tugas`);
+                    }
+
+                    // Ibadah lokal
+                    if (Object.keys(ibadah).length > 0) {
+                        const iRes = await postToSheets({ action: 'ibadah.syncAll', records: ibadah });
+                        ibadahPending = {};
+                        savePendingQueues();
+                        if (iRes.updated) summary.push(`${iRes.updated} ibadah`);
+                    }
+
+                    // Targets lokal (hanya admin Fiky / Tata)
+                    const localTargets = targets.filter(t => !t.fromSheet || t.pendingSync);
+                    if (localTargets.length > 0) {
+                        if (isTargetAdmin()) {
+                            const tgRes = await postToSheets({ action: 'target.syncAll', actor: currentUser, records: localTargets.map(stripSyncMeta) });
+                            targets = targets.map(t => ({ ...t, fromSheet: true, pendingSync: false }));
+                            saveTargetsLocal();
+                            summary.push(`${tgRes.added || 0} target`);
+                            if (tgRes.imageSkipped) showToast('Sebagian gambar target dilewati karena terlalu besar.');
+                        } else {
+                            showToast('Target lokal hanya dapat diupload oleh admin (Fiky / Tata).');
+                        }
+                    }
+
+                    await flushPendingQueues({ silent: true });
+                }
+
+                await syncAllFromSheets({ silent: true, force: true });
+                showToast(summary.length > 0 ? `Sinkron selesai: ${summary.join(', ')} dikirim ke Sheets.` : 'Semua data lokal sudah tersinkron!');
                 closeSheetsModal();
             } catch (error) {
                 console.error('Upload gagal:', error);
                 showToast(`Upload gagal: ${error.message}`);
             } finally {
                 sheetsUploadBtn.disabled = false;
-                sheetsUploadBtn.innerText = 'Upload / Sinkronkan Data Lokal ke Sheet';
+                updateSheetsSyncUI();
             }
         };
+
+        window.uploadLocalCashflowToSheets = () => uploadAllLocalToSheets();
 
         window.openSheetsModal = () => {
             sheetsUrlInput.value = localStorage.getItem(STORAGE_KEYS.sheetsUrl) || '';
             sheetsTokenInput.value = localStorage.getItem(STORAGE_KEYS.sheetsToken) || '';
             sheetsDefaultNote.classList.toggle('hidden', !isValidSheetsUrl(DEFAULT_SHEETS_API_URL.trim()));
             sheetsDisconnectBtn.classList.toggle('hidden', !localStorage.getItem(STORAGE_KEYS.sheetsUrl));
+            updateSheetsSyncUI();
 
             sheetsModal.classList.remove('hidden');
             sheetsModal.classList.add('flex');
@@ -1426,16 +2251,23 @@
             if (rawToken) localStorage.setItem(STORAGE_KEYS.sheetsToken, rawToken);
             else localStorage.removeItem(STORAGE_KEYS.sheetsToken);
 
+            // Reset deteksi backend agar dicek ulang dengan URL baru
+            sheetsSupportsAll = null;
+            sheetsServerVersion = null;
+            localStorage.removeItem(STORAGE_KEYS.sheetsVersion);
+
             const activeUrl = getSheetsUrl();
             if (!activeUrl) {
                 sheetsSyncState = 'idle';
+                stopRealtimePolling();
                 updateSheetsSyncUI();
                 showToast('Mode penyimpanan lokal diaktifkan.');
                 closeSheetsModal();
                 return;
             }
 
-            const ok = await syncCashflowFromSheets({ silent: false });
+            const ok = await syncAllFromSheets({ silent: false, force: true });
+            startRealtimePolling();
             if (ok) closeSheetsModal();
         });
 
@@ -1443,12 +2275,56 @@
             localStorage.removeItem(STORAGE_KEYS.sheetsUrl);
             localStorage.removeItem(STORAGE_KEYS.sheetsToken);
             localStorage.removeItem(STORAGE_KEYS.sheetsLastSync);
+            localStorage.removeItem(STORAGE_KEYS.sheetsVersion);
+            sheetsServerVersion = null;
+            sheetsSupportsAll = null;
             sheetsSyncState = 'idle';
             sheetsLastError = '';
             updateSheetsSyncUI();
+            if (isValidSheetsUrl(DEFAULT_SHEETS_API_URL.trim())) {
+                syncAllFromSheets({ silent: true, force: true });
+                startRealtimePolling();
+            } else {
+                stopRealtimePolling();
+            }
             showToast(DEFAULT_SHEETS_API_URL ? 'Kembali menggunakan URL default GitHub.' : 'Koneksi custom dihapus (kembali ke mode lokal).');
             closeSheetsModal();
         };
+
+        const startRealtimePolling = () => {
+            stopRealtimePolling();
+            if (!isValidSheetsUrl(getSheetsUrl())) return;
+            syncPollTimer = setInterval(() => {
+                if (document.hidden || !navigator.onLine || inFlightMutations > 0) return;
+                syncAllFromSheets({ silent: true, force: false });
+            }, POLL_INTERVAL_MS);
+        };
+
+        const stopRealtimePolling = () => {
+            if (syncPollTimer) {
+                clearInterval(syncPollTimer);
+                syncPollTimer = null;
+            }
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && isValidSheetsUrl(getSheetsUrl())) {
+                syncAllFromSheets({ silent: true, force: true });
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            if (isValidSheetsUrl(getSheetsUrl()) && Date.now() - sheetsLastCheckMs > 5000) {
+                syncAllFromSheets({ silent: true, force: false });
+            }
+        });
+
+        window.addEventListener('online', async () => {
+            if (isValidSheetsUrl(getSheetsUrl())) {
+                await flushPendingQueues({ silent: false });
+                syncAllFromSheets({ silent: true, force: true });
+            }
+        });
 
         // --- Cashflow CRUD Actions ---
         addCashflowForm.addEventListener('submit', async (e) => {
@@ -1465,7 +2341,7 @@
             if (!isFinite(amount) || amount <= 0) return showToast('Nominal harus lebih dari 0.');
 
             const newRecord = {
-                id: Date.now(),
+                id: makeId('cf'),
                 desc,
                 amount,
                 type,
@@ -1478,6 +2354,8 @@
             const sheetsUrl = getSheetsUrl();
             if (isValidSheetsUrl(sheetsUrl)) {
                 isCashflowSubmitting = true;
+                inFlightMutations++;
+                syncGeneration++;
                 cfSubmitBtn.disabled = true;
                 cfSubmitBtn.innerText = 'Menyimpan ke Google Sheets...';
                 try {
@@ -1495,7 +2373,7 @@
                     cashflow.unshift(newRecord);
                     saveCashflowLocal();
                     localStorage.setItem(STORAGE_KEYS.sheetsLastSync, formatNowTimeGMT7());
-                    sheetsSyncState = 'ok';
+                    sheetsSyncState = sheetsSupportsAll === false ? 'partial' : 'ok';
                     showToast('Tercatat ke Google Sheets (tab Cashflow)!');
                 } catch (err) {
                     console.error('Gagal kirim ke Sheets, disimpan lokal sementara:', err);
@@ -1507,6 +2385,7 @@
                     showToast('Koneksi gagal: catatan disimpan lokal sementara (klik Sheets > Upload nanti).');
                 } finally {
                     isCashflowSubmitting = false;
+                    inFlightMutations = Math.max(0, inFlightMutations - 1);
                     cfSubmitBtn.disabled = false;
                     cfSubmitBtn.innerText = 'Catat Cashflow';
                     updateSheetsSyncUI();
@@ -1536,6 +2415,8 @@
 
             const sheetsUrl = getSheetsUrl();
             if (record.fromSheet && !record.pendingSync && isValidSheetsUrl(sheetsUrl)) {
+                inFlightMutations++;
+                syncGeneration++;
                 try {
                     await postToSheets({
                         action: 'delete',
@@ -1547,11 +2428,13 @@
                         amount: record.amount
                     });
                     showToast('Catatan dihapus dari Google Sheets.');
-                    await syncCashflowFromSheets({ silent: true });
                 } catch (err) {
                     console.error('Gagal hapus di Sheets:', err);
                     showToast(`Gagal menghapus di Google Sheets: ${err.message}`);
+                } finally {
+                    inFlightMutations = Math.max(0, inFlightMutations - 1);
                 }
+                await syncAllFromSheets({ silent: true, force: true });
                 return;
             }
 
@@ -1720,19 +2603,50 @@
         // --- Ibadah Actions ---
         window.toggleIbadah = (prayer) => {
             if (!currentUser) return showToast('Silakan masuk dengan nama Anda terlebih dahulu.');
-            const todayStr = getGMT7DateString();
+            if (!PRAYERS_LIST.includes(prayer)) return;
 
+            const todayStr = getGMT7DateString();
             if (!ibadah[todayStr]) {
                 ibadah[todayStr] = { subuh: [], dzuhur: [], ashar: [], maghrib: [], isya: [] };
             }
 
-            const usersChecked = ibadah[todayStr][prayer];
-            const userIndex = usersChecked.indexOf(currentUser);
-            if (userIndex > -1) usersChecked.splice(userIndex, 1);
-            else usersChecked.push(currentUser);
+            const usersChecked = Array.isArray(ibadah[todayStr][prayer]) ? ibadah[todayStr][prayer] : [];
+            const userIndex = usersChecked.findIndex(u => String(u).toLowerCase() === currentUser.toLowerCase());
+            const newChecked = userIndex === -1;
 
-            localStorage.setItem(STORAGE_KEYS.ibadah, JSON.stringify(ibadah));
+            if (newChecked) usersChecked.push(currentUser);
+            else usersChecked.splice(userIndex, 1);
+
+            ibadah[todayStr][prayer] = usersChecked;
+            syncGeneration++;
+            saveIbadahLocal();
+
+            const pendingKey = `${todayStr}|${currentUser.toLowerCase()}|${prayer}`;
+            if (canUseFullSync()) {
+                ibadahPending[pendingKey] = { date: todayStr, user: currentUser, prayer, checked: newChecked };
+                savePendingQueues();
+            }
+
             renderIbadah();
+
+            if (canUseFullSync()) {
+                mutateSheets(
+                    { action: 'ibadah.toggle', date: todayStr, user: currentUser, prayer, checked: newChecked },
+                    {
+                        onSuccess: () => {
+                            const currPending = ibadahPending[pendingKey];
+                            if (currPending && currPending.checked === newChecked) {
+                                delete ibadahPending[pendingKey];
+                                savePendingQueues();
+                            }
+                            renderIbadah();
+                        },
+                        onError: (err) => {
+                            showToast(`Gagal sinkron ibadah (${err.message}). Tersimpan lokal sementara.`);
+                        }
+                    }
+                );
+            }
         };
 
         const renderIbadah = () => {
@@ -1753,17 +2667,22 @@
             ];
 
             listEl.innerHTML = prayers.map(p => {
-                const users = record[p.id] || [];
-                const isCheckedByMe = users.includes(currentUser);
+                const users = Array.isArray(record[p.id]) ? record[p.id] : [];
+                const isCheckedByMe = currentUser ? hasUserCI(users, currentUser) : false;
+                const pendingKey = currentUser ? `${todayStr}|${currentUser.toLowerCase()}|${p.id}` : '';
+                const isPending = Boolean(pendingKey && ibadahPending[pendingKey]);
 
                 return `
                 <div class="bg-white dark:bg-slate-700 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-600 flex flex-col gap-2 transition-all">
                     <div class="flex justify-between items-center cursor-pointer" onclick="toggleIbadah('${p.id}')">
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
                             <div class="text-2xl">${p.icon}</div>
-                            <h3 class="font-bold text-slate-800 dark:text-white">${p.name}</h3>
+                            <div class="flex flex-col min-w-0">
+                                <h3 class="font-bold text-slate-800 dark:text-white truncate">${p.name}</h3>
+                                ${isPending ? '<span class="text-[9px] font-semibold text-amber-600 dark:text-amber-300">Menunggu sinkron...</span>' : ''}
+                            </div>
                         </div>
-                        <button type="button" aria-label="Ceklis ${p.name}" class="w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${isCheckedByMe ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/30' : 'border-slate-300 dark:border-slate-500 text-transparent hover:border-indigo-400'}">
+                        <button type="button" aria-label="Ceklis ${p.name}" class="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${isCheckedByMe ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/30' : 'border-slate-300 dark:border-slate-500 text-transparent hover:border-indigo-400'}">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
                         </button>
                     </div>
@@ -1788,13 +2707,16 @@
             if (!text) return;
 
             const newTask = {
-                id: Date.now(),
+                id: makeId('task'),
                 text,
                 completed: false,
                 dueDate: dateInput.value || null,
                 assignee: assigneeInput.value || null,
                 recurrence: recurrenceInput.value || 'none',
-                createdBy: currentUser
+                createdBy: currentUser || 'Anonim',
+                completedBy: null,
+                fromSheet: false,
+                pendingSync: canUseFullSync()
             };
 
             tasks.unshift(newTask);
@@ -1804,7 +2726,23 @@
             recurrenceInput.value = 'none';
             submitBtn.disabled = true;
 
+            syncGeneration++;
             saveTasks();
+
+            if (canUseFullSync()) {
+                mutateSheets(
+                    { action: 'task.add', task: stripSyncMeta(newTask) },
+                    {
+                        onSuccess: () => {
+                            markTaskSynced(newTask.id);
+                            render();
+                        },
+                        onError: (err) => {
+                            showToast(`Gagal kirim tugas (${err.message}). Tersimpan lokal sementara.`);
+                        }
+                    }
+                );
+            }
         });
 
         // --- Render Engine Utama ---
@@ -1818,16 +2756,17 @@
                 userProfileBtn.classList.remove('flex');
             }
 
-            // Populate dropdown Assignee hanya dari akun terdaftar
+            // Populate dropdown Assignee dari akun terdaftar + assignee pada tugas aktif
+            const assigneeOptions = mergeUniqueUsers(registeredUsers, tasks.map(t => t.assignee).filter(Boolean));
             const currentAddAssignee = assigneeInput.value;
             assigneeInput.innerHTML = `<option value="">Assignee (Opsional)</option>` +
-                registeredUsers.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join('');
-            if (registeredUsers.includes(currentAddAssignee)) assigneeInput.value = currentAddAssignee;
+                assigneeOptions.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join('');
+            if (assigneeOptions.includes(currentAddAssignee)) assigneeInput.value = currentAddAssignee;
 
             const currentEditAssignee = editAssigneeInput.value;
             editAssigneeInput.innerHTML = `<option value="">Unassigned</option>` +
-                registeredUsers.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join('');
-            if (registeredUsers.includes(currentEditAssignee)) editAssigneeInput.value = currentEditAssignee;
+                assigneeOptions.map(u => `<option value="${escapeAttr(u)}">${escapeHtml(u)}</option>`).join('');
+            if (assigneeOptions.includes(currentEditAssignee)) editAssigneeInput.value = currentEditAssignee;
 
             const now = new Date();
             const activeCount = tasks.filter(t => !t.completed).length;
@@ -1917,12 +2856,17 @@
                     </li>`;
             } else {
                 taskListEl.innerHTML = filteredTasks.map(task => {
+                    const taskIdStr = String(task.id);
                     const isOverdue = !task.completed && task.dueDate && new Date(task.dueDate) < now;
+                    const pendingBadge = task.pendingSync
+                        ? '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Belum Sinkron</span>'
+                        : '';
                     return `
                     <li class="group flex items-center gap-3 p-4 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
                         <button
                             type="button"
-                            onclick="toggleTaskCompletion(${task.id})"
+                            data-task-id="${escapeAttr(taskIdStr)}"
+                            onclick="toggleTaskCompletion(this.dataset.taskId)"
                             class="flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
                                 task.completed
                                     ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
@@ -1940,7 +2884,7 @@
                                 ${escapeHtml(task.text)}
                             </span>
 
-                            <div class="flex items-center gap-3 mt-1 flex-wrap">
+                            <div class="flex items-center gap-2 mt-1 flex-wrap">
                                 ${task.dueDate ? `
                                 <span class="text-[11px] flex items-center gap-1 ${isOverdue ? 'text-red-500 dark:text-red-400 font-semibold' : 'text-slate-400 dark:text-slate-500 font-medium'}">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -1964,6 +2908,8 @@
                                     </svg>
                                     ${escapeHtml(task.assignee)}
                                 </span>` : ''}
+
+                                ${pendingBadge}
                             </div>
 
                             ${task.createdBy ? `
@@ -1976,7 +2922,8 @@
                         <div class="flex items-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity gap-1">
                             <button
                                 type="button"
-                                onclick="openEditModal(${task.id})"
+                                data-task-id="${escapeAttr(taskIdStr)}"
+                                onclick="openEditModal(this.dataset.taskId)"
                                 class="flex-shrink-0 text-slate-300 dark:text-slate-500 hover:text-indigo-500 dark:hover:text-indigo-400 transition-all p-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
                                 aria-label="Edit task"
                             >
@@ -1986,7 +2933,8 @@
                             </button>
                             <button
                                 type="button"
-                                onclick="deleteTask(${task.id})"
+                                data-task-id="${escapeAttr(taskIdStr)}"
+                                onclick="deleteTask(this.dataset.taskId)"
                                 class="flex-shrink-0 text-slate-300 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-all p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
                                 aria-label="Delete task"
                             >
@@ -2005,10 +2953,13 @@
         // --- Inisialisasi Awal ---
         if (!cfDateInput.value) cfDateInput.value = getGMT7DateString();
         render();
+        renderCashflow();
+        renderIbadah();
         updateSheetsSyncUI();
 
         if (isValidSheetsUrl(getSheetsUrl())) {
-            syncCashflowFromSheets({ silent: true });
+            syncAllFromSheets({ silent: true, force: true });
+            startRealtimePolling();
         }
 
         if (!currentUser) {
